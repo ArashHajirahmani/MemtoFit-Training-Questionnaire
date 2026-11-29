@@ -164,7 +164,7 @@
     currentName = session.name;
     useSlotUrl(session.id);
     var home = document.getElementById("home-link");
-    if (home) home.href = "./?s=" + session.id;
+    if (home) home.href = "./?s=" + session.id + "&home=1";
     if (window.memtofitSession && window.memtofitSession.id === session.id) {
       window.memtofitSession.token = session.token;
       window.memtofitSession.name = session.name;
