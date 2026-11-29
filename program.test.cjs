@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
-const entry = read('index.html').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+const entry = [...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(src => src.includes('memtofitGate'));
 
 async function landing(plan, today, search) {
   const elements = {};
@@ -92,11 +92,8 @@ async function landingInstall(plan, today, mode) {
   assert.equal(menu.elements.choices.hidden, false);
   assert.equal(menu.elements.guide.textContent, 'Choose where to go.');
   const offered = await landingInstall(html, mid, 'offer');
-  assert.equal(offered.destination, '', 'an install offer waits before the program redirect');
-  assert.equal(offered.shown, true, 'the install offer shows the button');
-  assert.equal(offered.elements.guide.textContent, 'Your program is here.');
-  await offered.release();
-  assert.equal(offered.destination, 'program.html?s=test-slot', 'the program opens after the offer pause');
+  assert.equal(offered.destination, 'program.html?s=test-slot', 'an install offer does not delay the program');
+  assert.equal(offered.shown, false, 'the redirect does not stop on the install button');
   const installSrc = read('install.js');
   const swSrc = read('sw.js');
   const page = read('index.html');

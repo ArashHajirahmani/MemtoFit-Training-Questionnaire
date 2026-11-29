@@ -21,8 +21,25 @@ var memtofitInstall = (function () {
     }
   }
 
+  function markInstalled() {
+    try { localStorage.setItem("memtofit-installed", "1"); } catch (err) {}
+  }
+
+  function rememberedInstall() {
+    try { return localStorage.getItem("memtofit-installed") === "1"; } catch (err) { return false; }
+  }
+
   function runningAsApp() {
-    return matches("(display-mode: standalone)") || matches("(display-mode: fullscreen)") || navigator.standalone === true;
+    var media = matches("(display-mode: standalone)") || matches("(display-mode: fullscreen)") || matches("(display-mode: minimal-ui)");
+    var ios = false;
+    var fromAndroid = false;
+    try { ios = navigator.standalone === true; } catch (err) {}
+    try { fromAndroid = document.referrer.indexOf("android-app://") === 0; } catch (err) {}
+    if (media || ios || fromAndroid || document.documentElement.classList.contains("memtofit-app")) {
+      markInstalled();
+      return true;
+    }
+    return rememberedInstall();
   }
 
   function applies(id) {
@@ -140,6 +157,7 @@ var memtofitInstall = (function () {
   }
 
   function showButton() {
+    if (runningAsApp()) return;
     var link = document.getElementById("install-link");
     if (!link) return;
     link.hidden = false;
@@ -193,13 +211,14 @@ var memtofitInstall = (function () {
       "#install-card .install-lead{margin:0 0 0.8rem}",
       "#install-card button{display:block;width:100%;min-height:2.75rem;margin:0 0 0.45rem;border:0;border-radius:0.7rem;background:#2C4A27;color:#F2F2F2;font:600 1rem/1 system-ui,sans-serif}",
       "#install-card .install-later{background:transparent;color:#2C4A27}",
-      "#install-card .help{margin:0.15rem 0 0;color:#4a5a48;font-size:0.92rem}"
+      "#install-card .help{margin:0.15rem 0 0;color:#4a5a48;font-size:0.92rem}",
+      "@media (display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui){#install-card{display:none!important}}"
     ].join("");
     document.head.appendChild(style);
   }
 
   function showCard() {
-    if (hideDay2 || document.getElementById("install-card")) return;
+    if (runningAsApp() || hideDay2 || document.getElementById("install-card")) return;
     cardStyles();
     var card = document.createElement("div");
     card.id = "install-card";
@@ -269,6 +288,7 @@ var memtofitInstall = (function () {
   });
 
   window.addEventListener("appinstalled", function () {
+    markInstalled();
     deferred = null;
     hideOffers();
     var waiting = onInstalled.splice(0);
@@ -285,6 +305,7 @@ var memtofitInstall = (function () {
 
   return {
     applies: applies,
+    runningAsApp: runningAsApp,
     gate: gate,
     showButton: showButton,
     pause: pause,

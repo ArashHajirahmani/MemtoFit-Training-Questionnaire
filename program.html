@@ -11,6 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MemtoFit">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+try {
+  if ((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone) {
+    document.documentElement.classList.add("memtofit-app");
+  }
+} catch (e) {}
+</script>
 <meta name="description" content="Your personalized MemtoFit gym program.">
 <link rel="canonical" href="https://memtofit.memtoria.com/program.html">
 <meta property="og:type" content="website">
@@ -109,6 +116,7 @@
     line-height: 1.4;
   }
   .site-foot p { margin: 0; }
+  html.memtofit-app #install-card { display: none !important; }
 </style>
 </head>
 <body>
@@ -127,7 +135,7 @@
 <script src="gate.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
 <script src="slot.js?v=6"></script>
-<script src="install.js?v=3"></script>
+<script src="install.js?v=4"></script>
 <script src="program.js?v=16"></script>
 </body>
 </html>

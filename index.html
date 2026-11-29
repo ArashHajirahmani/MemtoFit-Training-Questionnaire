@@ -11,6 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MemtoFit">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+try {
+  if ((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone) {
+    document.documentElement.classList.add("memtofit-app");
+  }
+} catch (e) {}
+</script>
 <meta name="description" content="Your questionnaire and your program.">
 <link rel="canonical" href="https://memtofit.memtoria.com/">
 <meta property="og:type" content="website">
@@ -102,6 +109,9 @@
   }
   .choice.alt { background: var(--raft-accent); color: var(--raft-bg-inv); }
   .choice.install { margin-top: var(--tap); background: transparent; color: var(--raft-bg); border: 1.5px solid var(--raft-bg); }
+  html.memtofit-app .choice.install,
+  html.memtofit-app #install-note,
+  html.memtofit-app #install-help { display: none !important; }
   .choice.is-disabled { opacity: 0.45; pointer-events: none; }
   .hint {
     margin: -0.2rem 0 0;
@@ -143,7 +153,7 @@
 <script src="gate.js?v=5"></script>
 <script src="slot.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
-<script src="install.js?v=3"></script>
+<script src="install.js?v=4"></script>
 <script>
 (function () {
   var NEW_GUIDE = "Start the questionnaire and answer it carefully. When you finish, ask your trainer to generate your program.";
@@ -227,32 +237,19 @@
   }
 
   function present(session, back, name, text, programOn, redirect) {
-    var offer = typeof memtofitInstall === "undefined" ? null : memtofitInstall;
     function go() {
       location.replace("program.html?s=" + session.id);
     }
-    if (!offer) {
-      if (redirect) go();
-      else showWelcome(back, name, text, programOn);
+    if (redirect) {
+      go();
       return;
     }
+    showWelcome(back, name, text, programOn);
+    var offer = typeof memtofitInstall === "undefined" ? null : memtofitInstall;
+    if (!offer || (offer.runningAsApp && offer.runningAsApp())) return;
     return offer.gate(session.id).then(function (mode) {
-      if (redirect && mode !== "offer") {
-        go();
-        return;
-      }
-      showWelcome(back, name, text, programOn);
-      if (mode !== "offer") return;
-      offer.showButton();
-      if (!redirect) return;
-      return offer.pause(2000).then(function (held) {
-        if (!held) go();
-        else offer.whenInstalled(go);
-      });
-    }).catch(function () {
-      if (redirect) go();
-      else showWelcome(back, name, text, programOn);
-    });
+      if (mode === "offer") offer.showButton();
+    }).catch(function () {});
   }
 
   memtofitGate.start().then(function (session) {
