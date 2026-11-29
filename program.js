@@ -369,13 +369,29 @@
     return html;
   }
 
-  function showPlan(html) {
+  function linkHome(html) {
+    var href = "/?s=" + encodeURIComponent(session.id) + "&home=1";
+    var css = "h1 a.home{color:inherit;text-decoration:none;cursor:pointer}";
+    if (html.indexOf("h1 a.home") === -1 && html.indexOf("</style>") !== -1) {
+      html = html.replace("</style>", css + "</style>");
+    }
+    return html.replace(/<h1>([^<]*)(<button|<\/h1>)/i, function (_match, text, rest) {
+      if (!String(text || "").trim()) return "<h1>" + text + rest;
+      return '<h1><a class="home" href="' + href + '" target="_top">' + text + "</a>" + rest;
+    });
+  }
+
+  function paintPlan(html) {
     html = preparePlan(html);
     if (/^\s*(<!doctype|<html)/i.test(html)) {
       document.body.classList.add("plan-doc");
       frame.classList.add("full");
     }
     frame.srcdoc = html;
+  }
+
+  function showPlan(html) {
+    paintPlan(linkHome(html));
   }
 
   function setStatus(text) {

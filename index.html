@@ -7,6 +7,10 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MemtoFit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Your questionnaire and your program.">
 <link rel="canonical" href="https://memtofit.memtoria.com/">
 <meta property="og:type" content="website">
@@ -97,6 +101,7 @@
     text-align: center;
   }
   .choice.alt { background: var(--raft-accent); color: var(--raft-bg-inv); }
+  .choice.install { margin-top: var(--tap); background: transparent; color: var(--raft-bg); border: 1.5px solid var(--raft-bg); }
   .choice.is-disabled { opacity: 0.45; pointer-events: none; }
   .hint {
     margin: -0.2rem 0 0;
@@ -127,6 +132,9 @@
     <p class="guide" id="guide"></p>
     <a class="choice" id="questionnaire-link" href="questionnaire.html">Questionnaire</a>
     <a class="choice alt is-disabled" id="program-link" href="program.html" aria-disabled="true" tabindex="-1">Program</a>
+    <a class="choice install" id="install-link" href="#install" hidden>Install MemtoFit</a>
+    <p class="hint" id="install-note" hidden>Add MemtoFit to your phone's home screen for quick access to your workout program.</p>
+    <p class="hint" id="install-help" hidden></p>
     <p class="hint" id="program-note" hidden>After your trainer generates it.</p>
   </div>
 </main>
@@ -135,12 +143,15 @@
 <script src="gate.js?v=5"></script>
 <script src="slot.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
+<script src="install.js?v=3"></script>
 <script>
 (function () {
   var NEW_GUIDE = "Start the questionnaire and answer it carefully. When you finish, ask your trainer to generate your program.";
   var CLOSE_GUIDE = "This program is nearly finished. Ask your trainer to review it and set your next targets. Update the questionnaire, then ask your trainer for the next program.";
   var DONE_GUIDE = "Well done. This program is finished. Ask your trainer to review it and set your next targets. Update the questionnaire, then ask your trainer for the next program.";
   var OPEN_GUIDE = "Your program is here. When you want the next one, update the questionnaire and ask your trainer to generate it.";
+  var HOLD_GUIDE = "Your program is here.";
+  var MENU_GUIDE = "Choose where to go.";
 
   var hello = document.getElementById("hello");
   var need = document.getElementById("need-link");
@@ -211,6 +222,39 @@
     }
   }
 
+  function wantsMenu() {
+    return /(?:^|[?&])home=1(?:&|$)/.test(String(location.search || ""));
+  }
+
+  function present(session, back, name, text, programOn, redirect) {
+    var offer = typeof memtofitInstall === "undefined" ? null : memtofitInstall;
+    function go() {
+      location.replace("program.html?s=" + session.id);
+    }
+    if (!offer) {
+      if (redirect) go();
+      else showWelcome(back, name, text, programOn);
+      return;
+    }
+    return offer.gate(session.id).then(function (mode) {
+      if (redirect && mode !== "offer") {
+        go();
+        return;
+      }
+      showWelcome(back, name, text, programOn);
+      if (mode !== "offer") return;
+      offer.showButton();
+      if (!redirect) return;
+      return offer.pause(2000).then(function (held) {
+        if (!held) go();
+        else offer.whenInstalled(go);
+      });
+    }).catch(function () {
+      if (redirect) go();
+      else showWelcome(back, name, text, programOn);
+    });
+  }
+
   memtofitGate.start().then(function (session) {
     if (!session) {
       need.hidden = false;
@@ -222,7 +266,7 @@
     return pending.then(function (row) {
       var answered = nameFromAnswers(row && row.answers) || session.name;
       if (!row || !row.plan) {
-        showWelcome(false, answered, NEW_GUIDE, false);
+        present(session, false, answered, NEW_GUIDE, false, false);
         return;
       }
       wait.hidden = false;
@@ -230,17 +274,21 @@
         var facts = planFacts(html);
         var who = facts.name || answered;
         if (!facts.start || !facts.weeks) {
-          showWelcome(true, who, OPEN_GUIDE, true);
+          present(session, true, who, OPEN_GUIDE, true, false);
           return;
         }
         var current = calendarWeek(facts.start);
-        if (current < facts.weeks - 1) {
-          location.replace("program.html?s=" + session.id);
+        if (wantsMenu()) {
+          present(session, true, who, MENU_GUIDE, true, false);
           return;
         }
-        showWelcome(true, who, current > facts.weeks ? DONE_GUIDE : CLOSE_GUIDE, true);
+        if (current < facts.weeks - 1) {
+          present(session, true, who, HOLD_GUIDE, true, true);
+          return;
+        }
+        present(session, true, who, current > facts.weeks ? DONE_GUIDE : CLOSE_GUIDE, true, false);
       }, function () {
-        showWelcome(true, answered, OPEN_GUIDE, true);
+        present(session, true, answered, OPEN_GUIDE, true, false);
       });
     }).catch(function () {
       wait.hidden = true;
