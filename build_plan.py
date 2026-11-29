@@ -1218,7 +1218,7 @@ def station_flow_errors(gym_text):
     """Planner station-flow audit; surgical edits and rebuilds skip ordering, so the publisher re-checks."""
     if str(PLANNER) not in sys.path:
         sys.path.insert(0, str(PLANNER))
-    import check_blocks
+    from checks import check_blocks
 
     library = check_blocks.catalog()
     return [
