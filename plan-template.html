@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2C4A27">
 <title>{{TITLE}}</title>
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" sizes="180x180">
 <meta name="description" content="{{DESCRIPTION}}">
 <style>
 :root{--green:#2C4A27;--deep:#181F17;--amber:#FAAF58;--orange:#F99E34;--paper:#F7F6F1;--ink:#20251E;--muted:#667061;--line:#E5E7DF;--safe:env(safe-area-inset-bottom,0px)}
@@ -25,6 +25,7 @@ h1 .info{margin-left:8px;position:relative;top:-6px}
 .note-pop{position:fixed;z-index:30;max-width:min(24rem,calc(100vw - 20px));max-height:min(70vh,32rem);overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:14px;font-weight:500;line-height:1.45;box-shadow:0 10px 28px #22301C24}.note-pop h3{margin:14px 0 6px;font-size:13px}.note-pop h3:first-child{margin-top:0}.note-pop p{margin:0 0 8px}.note-pop table{width:100%;margin:0 0 10px;border-collapse:collapse;font-size:13px;font-weight:500}.note-pop th,.note-pop td{padding:6px 8px 6px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--ink);font-size:13px;font-weight:500;width:auto;white-space:normal}.note-pop td{padding-left:8px}.note-pop thead th{border-top:0;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.note-pop tbody th{width:7.2rem;color:var(--green);font-weight:750}
 .day-note-wrap{margin:14px 2px 0}
 .day-note-wrap span{display:block;margin:0 0 4px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.day-note-wrap small{display:block;margin:0 0 6px;color:var(--muted);font-size:12px;font-weight:500;line-height:1.35}
 .day-note{width:100%;min-height:4.6rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:500;resize:vertical}
 .progress{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:10px 0 0}
 .week-dots{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0}
@@ -104,6 +105,7 @@ a.trainer-portfolio.info{text-decoration:none}
 @media(max-width:420px){.day-head{gap:8px}.switch-program,.activate-day{padding:5px 8px;font-size:11px}.day-head-slot{min-width:4.8rem}}
 .panel.on-history .prescription{grid-template-columns:minmax(0,1fr)}
 .active-on-value{display:flex;align-items:center;justify-content:center;gap:5px}
+.active-on-value[hidden]{display:none}
 .active-on-clear{width:18px;height:18px;margin:0;border:1.5px solid currentColor;border-radius:50%;background:#fff;color:#b42318;font-size:15px}
 </style>
 </head>
@@ -368,6 +370,8 @@ a.trainer-portfolio.info{text-decoration:none}
     const switchBtn = panel.querySelector(".switch-program");
     const activateBtn = panel.querySelector(".activate-day");
     const dateEl = panel.querySelector(".active-on-date");
+    const labelEl = panel.querySelector(".active-on-label");
+    const valueEl = panel.querySelector(".active-on-value");
     if (mode === "history") {
       panel.classList.add("on-history");
       if (activeOn) activeOn.hidden = true;
@@ -379,6 +383,8 @@ a.trainer-portfolio.info{text-decoration:none}
     panel.classList.remove("on-history");
     if (activateBtn) activateBtn.hidden = true;
     if (mode === "locked") {
+      if (labelEl) labelEl.textContent = "Started";
+      if (valueEl) valueEl.hidden = false;
       if (activeOn) {
         activeOn.hidden = false;
         if (dateEl) {
@@ -390,7 +396,9 @@ a.trainer-portfolio.info{text-decoration:none}
       return;
     }
     if (mode === "pending") {
-      if (activeOn) activeOn.hidden = true;
+      if (labelEl) labelEl.textContent = "Up next";
+      if (valueEl) valueEl.hidden = true;
+      if (activeOn) activeOn.hidden = false;
       if (switchBtn) switchBtn.hidden = false;
       return;
     }
@@ -486,12 +494,12 @@ a.trainer-portfolio.info{text-decoration:none}
   });
   function requestArchive(panel) {
     const run = () => archiveToHistory(panel);
-    if (panelHasChecks(panel)) askConfirm("Clear today’s checks and archive this day?", run);
+    if (panelHasChecks(panel)) askConfirm("Reset this day? Its checkmarks will be cleared.", run);
     else run();
   }
   function requestUnlock() {
     const run = () => unlockAllOngoing();
-    if (anyPanelHasChecks()) askConfirm("Clear checks and unlock all days?", run);
+    if (anyPanelHasChecks()) askConfirm("Reset checkmarks and choose another day?", run);
     else run();
   }
   const CELEBRATE_COLORS = ["#2C4A27", "#FAAF58", "#F99E34", "#9BBE91", "#547C4B", "#FFF4E6"];

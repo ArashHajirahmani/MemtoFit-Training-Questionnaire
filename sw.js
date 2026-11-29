@@ -22,8 +22,8 @@ function manifestFor(id) {
     background_color: "#2C4A27",
     theme_color: "#2C4A27",
     icons: [
-      { src: "/icon-192.png?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "any" }
+      { src: "/icon-192.png?v=4", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png?v=4", sizes: "512x512", type: "image/png", purpose: "any" }
     ],
     related_applications: [{
       platform: "webapp",

@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MemtoFit · Training Profile Questionnaire</title>
-<link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" sizes="180x180">
-<meta name="description" content="Fill in what you know. We'll build a gym plan that actually fits you.">
+<title>MemtoFit · Your training profile</title>
+<link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" sizes="180x180">
+<meta name="description" content="Fill in what you know. We'll use it to build your program.">
 <link rel="canonical" href="https://memtofit.memtoria.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MemtoFit">
 <meta property="og:url" content="https://memtofit.memtoria.com/">
-<meta property="og:title" content="MemtoFit · Training Profile Questionnaire">
-<meta property="og:description" content="Fill in what you know. We'll build a gym plan that actually fits you.">
+<meta property="og:title" content="MemtoFit · Your training profile">
+<meta property="og:description" content="Fill in what you know. We'll use it to build your program.">
 <meta property="og:image" content="https://memtofit.memtoria.com/questionnaire-og.jpg?v=2">
 <meta property="og:image:secure_url" content="https://memtofit.memtoria.com/questionnaire-og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MemtoFit Training Profile Questionnaire">
+<meta property="og:image:alt" content="MemtoFit · Your training profile">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MemtoFit · Training Profile Questionnaire">
-<meta name="twitter:description" content="Fill in what you know. We'll build a gym plan that actually fits you.">
+<meta name="twitter:title" content="MemtoFit · Your training profile">
+<meta name="twitter:description" content="Fill in what you know. We'll use it to build your program.">
 <meta name="twitter:image" content="https://memtofit.memtoria.com/questionnaire-og.jpg?v=2">
 <style>
   :root {
@@ -343,6 +343,20 @@
     font-size: 0.88rem;
     line-height: 1.35;
   }
+  .opt small.pick {
+    display: inline-block;
+    margin: 0 0 0 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--raft-accent-secondary);
+    border-radius: 999px;
+    background: #fff4e6;
+    color: #7a4a00;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.35;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+  }
   .opt input {
     flex: none;
     width: 1.35rem;
@@ -614,11 +628,11 @@
 <body>
 <header class="hero">
   <a class="brand" id="home-link" href="./">MemtoFit</a>
-  <h1>Training Profile Questionnaire</h1>
-  <p class="sub">Fill in what you know. We'll build a gym plan that actually fits you.</p>
+  <h1>Your training profile</h1>
+  <p class="sub">Fill in what you know. We'll use it to build your program.</p>
 </header>
 <div class="toolbar">
-  <button type="button" id="print-btn">Download</button>
+  <button type="button" id="print-btn">Save a copy</button>
   <button type="button" class="ghost" id="submit-btn">Submit</button>
 </div>
 <p class="save-status" id="save-status" hidden></p>
@@ -629,8 +643,9 @@
 <p class="lead">Questions marked * are required. Skip anything else you're unsure about.</p>
 
 <div class="card" data-req="name">
-  <label class="field req" for="name">Name</label>
-  <input id="name" type="text" autocomplete="name">
+  <label class="field req" for="name">Your name</label>
+  <p class="hint">A nickname is fine.</p>
+  <input id="name" type="text" autocomplete="nickname" placeholder="What should we call you?">
   <label class="field" for="birth-month">Birth month and year</label>
   <div class="row2">
     <select id="birth-month" aria-label="Birth month">
@@ -711,7 +726,7 @@
 
 <div class="card">
   <span class="q">How active is your job?</span>
-  <p class="hint">How you move at work. Job title is in Part 5.</p>
+  <p class="hint">How you move at work.</p>
   <label class="opt"><span>Low activity<small>Desk, driving, or meetings. Little lifting.</small></span><input type="radio" name="jobmove"></label>
   <label class="opt"><span>On my feet most of the day<small>Retail, teaching, hospitality, or similar: walking and standing, not heavy loads.</small></span><input type="radio" name="jobmove"></label>
   <label class="opt"><span>Physical work<small>Trades, warehouse, kitchen, or caregiving with repeated lifting or carrying.</small></span><input type="radio" name="jobmove"></label>
@@ -732,24 +747,26 @@
 <h2>Part 2 - Goals</h2>
 <div class="card" data-req="goal">
   <span class="q req">Main goal</span>
-  <p class="hint">Choose one.</p>
+  <p class="hint">Choose one. Your trainer looks over strength, fat loss, and general fitness goals before your program is built.</p>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your answers below.</small></span><input type="radio" name="goal"></label>
   <label class="opt"><span>Build muscle<small>Add muscle size. Needs enough food and hard sets.</small></span><input type="radio" name="goal"></label>
-  <label class="opt"><span>Strength<small>Lift heavier. Fewer reps, more rest. A trainer will review your plan.</small></span><input type="radio" name="goal"></label>
-  <label class="opt"><span>Fat loss<small>Keep muscle while losing fat. Food does most of the fat loss. A trainer will review your plan.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Strength<small>Lift heavier. Fewer reps, more rest.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Fat loss<small>Keep muscle while losing fat. Food does most of the fat loss.</small></span><input type="radio" name="goal"></label>
   <label class="opt"><span>Build muscle and lose fat<small>Do both slowly. Eat roughly enough to keep your weight stable.</small></span><input type="radio" name="goal"></label>
-  <label class="opt"><span>General fitness<small>Feel better, move well, and stay consistent. A trainer will review your plan.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>General fitness<small>Feel better, move well, and stay consistent.</small></span><input type="radio" name="goal"></label>
   <p class="err"></p>
 </div>
 <div class="card">
   <span class="q">Nutrition phase</span>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your goal and answers.</small></span><input type="radio" name="nut"></label>
   <label class="opt"><span>Bulk<small>Eat a little more than you burn. Fits building muscle best.</small></span><input type="radio" name="nut"></label>
   <label class="opt"><span>Cut<small>Eat a little less than you burn. Fits fat loss best.</small></span><input type="radio" name="nut"></label>
   <label class="opt"><span>Maintain</span><input type="radio" name="nut"></label>
-  <label class="opt"><span>Not sure</span><input type="radio" name="nut"></label>
 </div>
 <div class="card" data-req="muscles">
   <span class="q">Muscles you want to prioritize</span>
-  <p class="hint">Pick up to 2. The others will still be trained enough to maintain.</p>
+  <p class="hint">Pick up to 2, or let your trainer choose. The others are still trained enough to maintain.</p>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your goal and answers.</small></span><input type="checkbox" name="muscle-auto"></label>
   <label class="opt"><span>Chest</span><input type="checkbox" name="muscle"></label>
   <label class="opt"><span>Back</span><input type="checkbox" name="muscle"></label>
   <label class="opt"><span>Shoulders</span><input type="checkbox" name="muscle"></label>
@@ -802,10 +819,10 @@
   </select>
 </div>
 <div class="card">
-  <span class="q">Bonus day</span>
-  <p class="hint">An optional extra session when you have leftover energy. It is not a required extra day.</p>
-  <label class="opt"><span>Yes, I might use one</span><input type="radio" name="bonus"></label>
-  <label class="opt"><span>No</span><input type="radio" name="bonus"></label>
+  <span class="q">Rest-day extras</span>
+  <p class="hint">Stretching, mobility, or light cardio for days off. It is never required, and your training days do not depend on it.</p>
+  <label class="opt"><span>Yes, add a short optional routine</span><input type="radio" name="bonus"></label>
+  <label class="opt"><span>No, just my training days</span><input type="radio" name="bonus"></label>
 </div>
 <div class="card" data-req="gym">
   <span class="q req">Gym size</span>
@@ -841,7 +858,7 @@
         <option>Both</option>
         <option>Not applicable</option>
       </select>
-      <label class="field">Level (required for each injury or limitation)</label>
+      <label class="field">How much does it limit you? (required)</label>
       <select>
         <option value=""></option>
         <option>1 Mild: A little uncomfortable, and I can still train</option>
@@ -874,18 +891,17 @@
 
 <h2>Part 6 - Other notes</h2>
 <div class="card">
-  <span class="q">Anything else we should know?</span>
-  <p class="hint">Anything here is used to tailor the program. Skip if nothing applies.</p>
+  <div class="field-row">
+    <label class="field" for="prefs"><span class="field-name">Anything else we should know?</span></label>
+    <button type="button" class="archive-open" id="prefs-archive-btn" data-archive-for="prefs" hidden aria-label="Open archived notes">📦</button>
+  </div>
+  <p class="hint">Anything here is used to tailor your program. Skip if nothing applies.</p>
   <div class="ex">
     <strong>Examples</strong><br>
     Prefer machines over barbells.<br>
     Gym is crowded at 6 pm.<br>
     I do not want to use the squat rack.<br>
     Wrists bother me on heavy barbell presses.
-  </div>
-  <div class="field-row">
-    <label class="field" for="prefs"><span class="field-name">Your notes</span></label>
-    <button type="button" class="archive-open" id="prefs-archive-btn" data-archive-for="prefs" hidden aria-label="Open archived notes">📦</button>
   </div>
   <textarea id="prefs" placeholder="Write anything that should change the program."></textarea>
 </div>
@@ -918,12 +934,12 @@
   <p id="photo-status" hidden></p>
 </div>
 
-<p class="note">Your answers are used only to build a training program that fits you. This is not a medical assessment. Feedback is welcome.</p>
+<p class="note">Your answers are used only to build a training program that fits you. This is not a medical assessment.</p>
 </main>
 <footer class="site-foot"><p id="site-foot-copy">© 2026 memtoria.com</p></footer>
 <dialog id="saved-dialog">
-  <h2>Your answers are saved!</h2>
-  <p>Contact your trainer to get your new training plan.</p>
+  <h2>Saved</h2>
+  <p>Your program is on the way.</p>
   <button type="button" id="saved-ok">Got it</button>
 </dialog>
 <dialog id="archive-dialog">
@@ -980,7 +996,7 @@
       <option>Both</option>
       <option>Not applicable</option>
     </select>
-    <label class="field">Level (required for each injury or limitation)</label>
+    <label class="field">How much does it limit you? (required)</label>
     <select>
       <option value=""></option>
       <option>1 Mild: A little uncomfortable, and I can still train</option>
@@ -1022,8 +1038,8 @@
 <script src="crypto.js?v=2"></script>
 <script src="gate.js?v=5"></script>
 <script src="slot.js?v=6"></script>
-<script src="form.js?v=8"></script>
-<script src="share.js?v=15"></script>
+<script src="form.js?v=9"></script>
+<script src="share.js?v=16"></script>
 <script src="photos.js?v=6"></script>
 <script>
 (function () {
