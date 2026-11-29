@@ -370,7 +370,11 @@
   }
 
   function linkHome(html) {
-    var href = "/?s=" + encodeURIComponent(session.id) + "&home=1";
+    var app = "";
+    try {
+      if (document.documentElement.classList.contains("memtofit-app") || /(?:^|[?&])app=1(?:&|$)/.test(location.search || "")) app = "&app=1";
+    } catch (err) {}
+    var href = "/?s=" + encodeURIComponent(session.id) + "&home=1" + app;
     var css = "h1 a.home{color:inherit;text-decoration:none;cursor:pointer}";
     if (html.indexOf("h1 a.home") === -1 && html.indexOf("</style>") !== -1) {
       html = html.replace("</style>", css + "</style>");

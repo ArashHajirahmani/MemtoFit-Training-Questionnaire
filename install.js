@@ -30,12 +30,20 @@ var memtofitInstall = (function () {
   }
 
   function runningAsApp() {
+    var marked = false;
+    try { marked = document.documentElement.classList.contains("memtofit-app"); } catch (err) {}
+    try { if (/(?:^|[?&])app=1(?:&|$)/.test(location.search || "")) marked = true; } catch (err) {}
+    try { if (sessionStorage.getItem("memtofit-app") === "1") marked = true; } catch (err) {}
     var media = matches("(display-mode: standalone)") || matches("(display-mode: fullscreen)") || matches("(display-mode: minimal-ui)");
     var ios = false;
     var fromAndroid = false;
     try { ios = navigator.standalone === true; } catch (err) {}
     try { fromAndroid = document.referrer.indexOf("android-app://") === 0; } catch (err) {}
-    if (media || ios || fromAndroid || document.documentElement.classList.contains("memtofit-app")) {
+    if (marked || media || ios || fromAndroid) {
+      try {
+        document.documentElement.classList.add("memtofit-app");
+        sessionStorage.setItem("memtofit-app", "1");
+      } catch (err) {}
       markInstalled();
       return true;
     }
@@ -251,6 +259,7 @@ var memtofitInstall = (function () {
   }
 
   function onDay(day) {
+    if (runningAsApp()) return;
     if (day !== 1) {
       hideDay2 = false;
       return;
@@ -261,7 +270,7 @@ var memtofitInstall = (function () {
   function watchProgram() {
     var frame = document.getElementById("plan-frame");
     var id = slotId(new URLSearchParams(location.search).get("s"));
-    if (!frame || !id) return;
+    if (!frame || !id || runningAsApp()) return;
     var ready = false;
     var blocked = true;
     var queuedDay = null;

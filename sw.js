@@ -16,7 +16,7 @@ function manifestFor(id) {
     name: "MemtoFit",
     short_name: "MemtoFit",
     id: "/?s=" + id,
-    start_url: "/?s=" + id,
+    start_url: "/?s=" + id + "&app=1",
     scope: "/",
     display: "standalone",
     background_color: "#2C4A27",
