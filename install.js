@@ -21,33 +21,20 @@ var memtofitInstall = (function () {
     }
   }
 
-  function markInstalled() {
-    try { localStorage.setItem("memtofit-installed", "1"); } catch (err) {}
-  }
-
-  function rememberedInstall() {
-    try { return localStorage.getItem("memtofit-installed") === "1"; } catch (err) { return false; }
-  }
-
   function runningAsApp() {
     var marked = false;
     try { marked = document.documentElement.classList.contains("memtofit-app"); } catch (err) {}
     try { if (/(?:^|[?&])app=1(?:&|$)/.test(location.search || "")) marked = true; } catch (err) {}
-    try { if (sessionStorage.getItem("memtofit-app") === "1") marked = true; } catch (err) {}
     var media = matches("(display-mode: standalone)") || matches("(display-mode: fullscreen)") || matches("(display-mode: minimal-ui)");
     var ios = false;
     var fromAndroid = false;
     try { ios = navigator.standalone === true; } catch (err) {}
     try { fromAndroid = document.referrer.indexOf("android-app://") === 0; } catch (err) {}
     if (marked || media || ios || fromAndroid) {
-      try {
-        document.documentElement.classList.add("memtofit-app");
-        sessionStorage.setItem("memtofit-app", "1");
-      } catch (err) {}
-      markInstalled();
+      try { document.documentElement.classList.add("memtofit-app"); } catch (err) {}
       return true;
     }
-    return rememberedInstall();
+    return false;
   }
 
   function applies(id) {
@@ -297,7 +284,6 @@ var memtofitInstall = (function () {
   });
 
   window.addEventListener("appinstalled", function () {
-    markInstalled();
     deferred = null;
     hideOffers();
     var waiting = onInstalled.splice(0);

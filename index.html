@@ -13,12 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 try {
+  try { localStorage.removeItem("memtofit-installed"); } catch (err) {}
   var standalone = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone;
-  var marked = /(?:^|[?&])app=1(?:&|$)/.test(location.search || "") || sessionStorage.getItem("memtofit-app") === "1";
-  if (standalone || marked) {
-    document.documentElement.classList.add("memtofit-app");
-    sessionStorage.setItem("memtofit-app", "1");
-  }
+  var fromApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search || "");
+  if (standalone || fromApp) document.documentElement.classList.add("memtofit-app");
 } catch (e) {}
 </script>
 <meta name="description" content="Your questionnaire and your program.">
@@ -156,7 +154,7 @@ try {
 <script src="gate.js?v=5"></script>
 <script src="slot.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
-<script src="install.js?v=6"></script>
+<script src="install.js?v=7"></script>
 <script>
 (function () {
   var NEW_GUIDE = "Start the questionnaire and answer it carefully. When you finish, ask your trainer to generate your program.";
