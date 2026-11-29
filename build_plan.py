@@ -31,14 +31,19 @@ ROMAN = {"Ⅰ": 1, "Ⅱ": 2, "Ⅲ": 3, "Ⅳ": 4, "Ⅴ": 5, "I": 1, "II": 2, "III
 LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 MARK = re.compile(r"\*\(([^)]*)\)\*")
 DAY_HEAD = re.compile(rf"^## Week .+ \((?P<day>{WEEKDAYS})\)\s*$")
+# Each group is (heading shown on the page, headings the Notes file may use).
+# The first alias is the current Notes heading; later ones keep older Notes files working.
 PROGRAM_SECTIONS = (
-    "Why this plan works",
-    "How to read the gym file",
-    "How to use a session",
-    "How to run the cycle",
-    "What is not in this plan",
-    "After 3–4 weeks",
+    ("About this program", ("About this program", "Why this plan works")),
+    ("Quick key", ("Quick key", "How to read the gym file")),
+    ("Basics", ("Basics", "How to use a session")),
+    ("How to run the cycle", ("How to run the cycle",)),
+    ("What is not in this program", ("What is not in this program", "What is not in this plan")),
+    ("After 3–4 weeks", ("After 3–4 weeks",)),
 )
+EXTRAS_HEADINGS = ("Rest-day extras", "Extras", "Bonus")
+NOTE_HINT = "Pain, swaps, or anything off? We'll read this."
+NOTE_PLACEHOLDER = "How did this session feel?"
 
 
 def plain_inline(text):
@@ -233,8 +238,8 @@ def exercise_rows(body):
 
 def program_note(found):
     chunks = []
-    for title in PROGRAM_SECTIONS:
-        body = found.get(title, "").strip()
+    for title, aliases in PROGRAM_SECTIONS:
+        body = next((found.get(name, "").strip() for name in aliases if found.get(name, "").strip()), "")
         if body:
             chunks.append("<h3>" + html.escape(title) + "</h3>" + note_html(body))
     return "\n\n".join(chunks).strip()
@@ -323,7 +328,8 @@ def display_hint(text):
         return "Start here"
     if key == "always last":
         return "Always last"
-    return text.strip()
+    # Older gym files print "ROM"; the page says "range".
+    return re.sub(r"\bROM\b", "range", text.strip())
 
 
 def parse_exercise_cell(cell):
@@ -350,7 +356,8 @@ def fmt_sets(text):
     text = re.sub(r"\s+", " ", text).strip()
     text = re.sub(r"\b[xX]\b", "×", text)
     text = re.sub(r"(?<=\d)-(?=\d)", "–", text)
-    return text
+    # The gym file keeps "(2 loads)"; the page says what it means.
+    return re.sub(r"\(2 loads\)", "(2 weights)", text, flags=re.I)
 
 
 def hint_html(hints):
@@ -916,7 +923,7 @@ def superset_self_test():
     sets_cell = stacked.split('<td class="sets">', 1)[-1].split("</td>", 1)[0]
     if 'class="set-stack"' not in sets_cell or sets_cell.count('class="set-line"') != 2:
         errors.append("different AND/OR set lines must stack instead of joining with a middle dot")
-    if " · " in sets_cell or "3 × 8–12 (2 loads) · 3 × 15–20" in stacked:
+    if " · " in sets_cell or "3 × 8–12 (2 weights) · 3 × 15–20" in stacked:
         errors.append("stacked AND/OR sets must not use a middle-dot join")
     same = row_html(
         [["Rope Pushdown"], ["Cable Curl"]],
@@ -1026,7 +1033,7 @@ def render(plan, notes, person, slot, issued_on):
     tables = exercise_rows(found.get("Exercise notes", ""))
     day_body = day_section(found)
     briefs = briefs_from(day_body)
-    bonus_note = named_brief(notes, "Bonus")
+    bonus_note = next((brief for brief in (named_brief(notes, name) for name in EXTRAS_HEADINGS) if brief), "")
     title_note = program_note(found)
     weeks = plan["weeks"]
     if not weeks:
@@ -1067,7 +1074,7 @@ def render(plan, notes, person, slot, issued_on):
     if bonus_present(plan):
         day_buttons.append(
             '<button type="button" id="bonus-tab" aria-selected="false" data-bonus>'
-            '<small>EXTRA</small>Bonus</button>'
+            '<small>OPTIONAL</small>Extras</button>'
         )
 
     panels = []
@@ -1101,21 +1108,22 @@ def render(plan, notes, person, slot, issued_on):
                     if names and not popup_for(day_no, names, tables):
                         missing.append(f"Day {day_no}: {', '.join(names)}")
             note_box = (
-                f'<label class="day-note-wrap"><span>Note</span>'
+                f'<label class="day-note-wrap"><span>Workout note</span>'
+                f'<small>{NOTE_HINT}</small>'
                 f'<textarea class="day-note" data-day="{w_index}-{d_index}" '
-                f'placeholder="Note for this day"></textarea></label>'
+                f'placeholder="{NOTE_PLACEHOLDER}"></textarea></label>'
             )
             active_shell = (
                 '<div class="day-head-side"><div class="day-head-slot">'
                 '<div class="active-on" hidden>'
-                '<span class="active-on-label">Active on</span>'
+                '<span class="active-on-label">Started</span>'
                 '<div class="active-on-value">'
-                '<button type="button" class="active-on-clear" aria-label="Clear active day">×</button>'
+                '<button type="button" class="active-on-clear" aria-label="Reset this day">×</button>'
                 '<time class="active-on-date"></time>'
                 '</div>'
                 "</div>"
-                '<button type="button" class="switch-program" hidden>Switch program</button>'
-                '<button type="button" class="activate-day" hidden>Active</button>'
+                '<button type="button" class="switch-program" hidden>Pick another day</button>'
+                '<button type="button" class="activate-day" hidden>Start this day</button>'
                 "</div></div>"
             )
             parts.append(
@@ -1134,7 +1142,7 @@ def render(plan, notes, person, slot, issued_on):
 
     bonus_rows = plan.get("bonus") or []
     if bonus_present(plan):
-        heading = "Bonus" if any(plan.get(name) for name in ("bonus", "support", "coverage", "cardio")) else "Optional"
+        heading = "Rest-day extras"
         if bonus_note:
             h2 = (
                 f'<h2 class="noted"><span>{html.escape(heading)}</span>'
@@ -1156,13 +1164,14 @@ def render(plan, notes, person, slot, issued_on):
         if plan.get("optional"):
             blocks.append(choice_table(plan["optional"], "optional", "OPTIONAL", ""))
         note_box = (
-            '<label class="day-note-wrap"><span>Note</span>'
+            '<label class="day-note-wrap"><span>Workout note</span>'
+            f'<small>{NOTE_HINT}</small>'
             '<textarea class="day-note" data-day="bonus" '
-            'placeholder="Note for this day"></textarea></label>'
+            f'placeholder="{NOTE_PLACEHOLDER}"></textarea></label>'
         )
         panels.append(
             f'<section class="panel bonus-panel" data-panel="bonus" hidden>'
-            f'<p class="eyebrow">BONUS</p>{h2}'
+            f'<p class="eyebrow">OPTIONAL</p>{h2}'
             + "".join(blocks)
             + f"{note_box}</section>"
         )

@@ -38,5 +38,5 @@ assert.equal(ready([['', 'Left', '1 Mild']]), false, 'half-filled row needs inju
 const html = fs.readFileSync(path.join(__dirname, 'questionnaire.html'), 'utf8');
 const limitations = html.slice(html.indexOf('id="lim-list"'), html.indexOf('</template>'));
 assert.equal((limitations.match(/<option>Not sure<\/option>/g) || []).length, 0);
-assert.equal((limitations.match(/Level \(required for each injury or limitation\)/g) || []).length, 2);
+assert.equal((limitations.match(/How much does it limit you\? \(required\)/g) || []).length, 2);
 console.log('Questionnaire injury rating checks passed');

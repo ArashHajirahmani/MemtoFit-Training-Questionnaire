@@ -109,7 +109,28 @@ try {
     text-align: center;
   }
   .choice.alt { background: var(--raft-accent); color: var(--raft-bg-inv); }
-  .choice.install { margin-top: var(--tap); background: transparent; color: var(--raft-bg); border: 1.5px solid var(--raft-bg); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0 0 0.7rem; }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 11.5rem;
+    padding: 1rem 0.6rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: var(--raft-bg);
+    border: 2px solid var(--raft-bg);
+    font: 700 1.05rem/1.2 system-ui, sans-serif;
+    text-decoration: none;
+    text-align: center;
+  }
+  .tile img { width: 6.5rem; height: 6.5rem; display: block; }
+  .tile.is-disabled { opacity: 0.45; pointer-events: none; }
+  .choice.install { margin-top: var(--tap); gap: 0.55rem; background: transparent; color: var(--raft-bg); border: 1.5px solid var(--raft-bg); }
+  .choice.install[hidden] { display: none; }
+  .choice.install svg { width: 1.25rem; height: 1.25rem; flex: none; }
   html.memtofit-app .choice.install,
   html.memtofit-app #install-note,
   html.memtofit-app #install-help { display: none !important; }
@@ -141,9 +162,11 @@ try {
 <main class="wrap">
   <div id="choices" hidden>
     <p class="guide" id="guide"></p>
-    <a class="choice" id="questionnaire-link" href="questionnaire.html">Your training profile</a>
-    <a class="choice alt is-disabled" id="program-link" href="program.html" aria-disabled="true" tabindex="-1">Your program</a>
-    <a class="choice install" id="install-link" href="#install" hidden>Install MemtoFit</a>
+    <div class="tiles">
+      <a class="tile" id="questionnaire-link" href="questionnaire.html"><img src="icon-training-profile.png" alt="" width="150" height="150"><span>Your training profile</span></a>
+      <a class="tile is-disabled" id="program-link" href="program.html" aria-disabled="true" tabindex="-1"><img src="icon-your-program.png" alt="" width="150" height="150"><span>Your program</span></a>
+    </div>
+    <a class="choice install" id="install-link" href="#install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Install MemtoFit</span></a>
     <p class="hint" id="install-note" hidden>Add MemtoFit to your phone's home screen for quick access to your workout program.</p>
     <p class="hint" id="install-help" hidden></p>
     <p class="hint" id="program-note" hidden>After your trainer builds it.</p>

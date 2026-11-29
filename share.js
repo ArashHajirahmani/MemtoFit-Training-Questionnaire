@@ -1,7 +1,7 @@
 (function () {
   var NOTE_FIELDS = {
     limnote: "Any guidance from a physiotherapist or doctor we should follow?",
-    prefs: "Your notes"
+    prefs: "Anything else we should know?"
   };
   var noteArchives = {};
 
@@ -321,6 +321,9 @@
   }
 
   var aliases = {
+    "Name": "Your name",
+    "Your notes": "Anything else we should know?",
+    "Bonus day": "Rest-day extras",
     "Date of birth": "Birth month and year",
     "Weight unit": "Gym weight units",
     "Hypertrophy": "Build muscle",
@@ -418,9 +421,16 @@
     }
   }
 
+  var extrasValues = {
+    "Yes, I might use one": "Yes, add a short optional routine",
+    "No": "No, just my training days"
+  };
+
   function setChoice(label, value) {
     label = canon(label);
     value = canon(value);
+    if (label === "Rest-day extras") value = extrasValues[value] || value;
+    if (label === "Nutrition phase" && value === "Not sure") value = "Let my trainer decide";
     var titles = document.querySelectorAll(".q");
     for (var i = 0; i < titles.length; i++) {
       if (labelText(titles[i]) !== label) continue;

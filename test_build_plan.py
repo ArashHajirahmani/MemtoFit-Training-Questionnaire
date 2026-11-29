@@ -14,6 +14,13 @@ def plan(finish="January 18, 2027"):
     return b.parse_gym(text)
 
 
+def plan_text_with_extras():
+    text = "# 6 Week Program\n**Start:** October 26, 2026\n**Finish:** December 7, 2026\n\nWEEK Ⅰ\n"
+    text += "\n## Week Ⅰ - Day 1 (Monday)\n| Exercise | Sets |\n|---|---|\n| [Plank](https://example.com) | 3 x 30 sec |\n"
+    text += "\n================================\n🎁 BONUS DAY\n================================\n\n### Support\n\n| Exercise | Sets |\n|---|---|\n| [Foam Rolling](https://example.com) | 1 x 5 min |\n"
+    return text
+
+
 class PublisherTests(unittest.TestCase):
     def test_duration_from_review_boundary_without_parenthetical(self):
         self.assertEqual(b.cycle_metadata(plan()), ("2026-10-26", "12"))
@@ -59,12 +66,47 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(page.count('class="active-on"'), 6)
         self.assertEqual(page.count('class="switch-program"'), 6)
         self.assertEqual(page.count('class="activate-day"'), 6)
-        self.assertIn("Active on", page)
-        self.assertIn("Switch program", page)
-        self.assertIn(">Active</button>", page)
+        self.assertIn(">Started</span>", page)
+        self.assertIn("Pick another day", page)
+        self.assertIn(">Start this day</button>", page)
+        for old in ("Active on", "Switch program", ">Active</button>"):
+            self.assertNotIn(old, page)
         self.assertNotIn("active-on-row", page)
         self.assertNotIn('class="panel bonus-panel"', page)
-        self.assertNotIn('data-bonus', page)
+        self.assertNotIn('id="bonus-tab"', page)
+
+    def test_page_wording_for_gym_file_tokens(self):
+        self.assertEqual(b.fmt_sets("3 x 8-12 (2 loads)"), "3 × 8–12 (2 weights)")
+        self.assertEqual(b.display_hint("Light · Limited ROM"), "Light · Limited range")
+
+    def test_note_box_wording(self):
+        page, _ = b.render(plan(), "", "Test", "test-slot", "2026-10-13")
+        self.assertEqual(page.count("<span>Workout note</span>"), 6)
+        self.assertEqual(page.count("Pain, swaps, or anything off? We'll read this."), 6)
+        self.assertNotIn("Note for this day", page)
+
+    def test_program_note_uses_new_headings_and_accepts_old(self):
+        new = "## About this program\nShort.\n\n## Quick key\n| On the page | Means |\n|---|---|\n| Light | Easy. |\n"
+        old = "## Why this plan works\nShort.\n\n## How to read the gym file\n| On the page | Means |\n|---|---|\n| Light | Easy. |\n\n## How to use a session\n| When | Do |\n|---|---|\n| Log | Save. |\n"
+        for source in (new, old):
+            found = b.sections(source)
+            note = b.program_note(found)
+            self.assertIn("<h3>About this program</h3>", note)
+            self.assertIn("<h3>Quick key</h3>", note)
+            for gone in ("Why this plan works", "How to read the gym file", "How to use a session"):
+                self.assertNotIn(gone, note)
+        self.assertIn("<h3>Basics</h3>", b.program_note(b.sections(old)))
+
+    def test_extras_tab_and_brief(self):
+        text = plan_text_with_extras()
+        notes = "## The days\n\n### Day 1\nBrief.\n\n### Rest-day extras\nOptional. Skip anytime.\n"
+        page, _ = b.render(b.parse_gym(text), notes, "Test", "test-slot", "2026-10-13")
+        self.assertIn("<small>OPTIONAL</small>Extras</button>", page)
+        self.assertIn("<span>Rest-day extras</span>", page)
+        self.assertIn("Optional. Skip anytime.", page)
+        self.assertNotIn(">Bonus<", page)
+        legacy, _ = b.render(b.parse_gym(text), notes.replace("### Rest-day extras", "### Bonus"), "Test", "test-slot", "2026-10-13")
+        self.assertIn("Optional. Skip anytime.", legacy)
 
     def test_issue_date_requires_calendar_date_without_time(self):
         for value in (None, "", "20261013", "2026-02-30", "2026-10-13T12:00:00Z"):

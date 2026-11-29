@@ -110,9 +110,23 @@
     return blockIfInvalid();
   };
 
+  // "Let my trainer decide" and the named muscles exclude each other.
+  function keepMuscleChoiceExclusive(target) {
+    if (!target || !target.checked) return;
+    var group, i;
+    if (target.name === "muscle-auto") {
+      group = document.querySelectorAll('input[name="muscle"]:checked');
+      for (i = 0; i < group.length; i++) group[i].checked = false;
+    } else if (target.name === "muscle") {
+      var auto = document.querySelector('input[name="muscle-auto"]');
+      if (auto) auto.checked = false;
+    }
+  }
+
   var main = document.querySelector("main.wrap");
   if (main) {
-    main.addEventListener("change", function () {
+    main.addEventListener("change", function (e) {
+      keepMuscleChoiceExclusive(e && e.target);
       revealed = true;
       check(true);
     });
