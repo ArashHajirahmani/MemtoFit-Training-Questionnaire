@@ -91,7 +91,7 @@ var memtofitInstall = (function () {
     if (!("serviceWorker" in navigator)) return Promise.resolve();
     if (workerReady) return workerReady;
     var control = waitForControl();
-    workerReady = navigator.serviceWorker.register("sw.js?v=1").then(function () {
+    workerReady = navigator.serviceWorker.register("sw.js?v=2").then(function () {
       return control;
     }).then(function () {
       if (!navigator.serviceWorker.controller) return;
