@@ -89,6 +89,7 @@ try {
   }
   .wrap { max-width: 40rem; margin: 0 auto; padding: 1.25rem 0.9rem 1rem; }
   .guide {
+    min-height: 4.3rem;
     margin: 0 0 1.05rem;
     font-size: 0.98rem;
     line-height: 1.45;
@@ -133,7 +134,10 @@ try {
   .choice.install svg { width: 1.25rem; height: 1.25rem; flex: none; }
   html.memtofit-app .choice.install,
   html.memtofit-app #install-note,
-  html.memtofit-app #install-help { display: none !important; }
+  html.memtofit-app #install-help,
+  html.memtofit-app .install-zone { display: none !important; }
+  .install-zone { min-height: 9.5rem; }
+  .tile.is-pending { pointer-events: none; }
   .choice.is-disabled { opacity: 0.45; pointer-events: none; }
   .hint {
     margin: -0.2rem 0 0;
@@ -160,15 +164,17 @@ try {
   <p class="sub" id="wait" hidden>One moment.</p>
 </header>
 <main class="wrap">
-  <div id="choices" hidden>
+  <div id="choices">
     <p class="guide" id="guide"></p>
     <div class="tiles">
-      <a class="tile" id="questionnaire-link" href="questionnaire.html"><img src="icon-training-profile.svg" alt="" width="64" height="64"><span>Your training profile</span></a>
+      <a class="tile is-pending" id="questionnaire-link" href="questionnaire.html"><img src="icon-training-profile.svg" alt="" width="64" height="64"><span>Your training profile</span></a>
       <a class="tile is-disabled" id="program-link" href="program.html" aria-disabled="true" tabindex="-1"><img src="icon-your-program.svg" alt="" width="64" height="64"><span>Your program</span></a>
     </div>
+    <div class="install-zone">
     <a class="choice install" id="install-link" href="#install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Install MemtoFit</span></a>
     <p class="hint" id="install-note" hidden>Add MemtoFit to your phone's home screen for quick access to your workout program.</p>
     <p class="hint" id="install-help" hidden></p>
+    </div>
     <p class="hint" id="program-note" hidden>After your trainer builds it.</p>
   </div>
 </main>
@@ -282,10 +288,12 @@ try {
 
   memtofitGate.start().then(function (session) {
     if (!session) {
+      choices.hidden = true;
       need.hidden = false;
       return;
     }
     questionnaire.href = "questionnaire.html?s=" + session.id;
+    questionnaire.classList.remove("is-pending");
     program.href = "program.html?s=" + session.id;
     var pending = session.row ? Promise.resolve(session.row) : memtofitSlot.load(session);
     return pending.then(function (row) {
@@ -317,6 +325,7 @@ try {
       });
     }).catch(function () {
       wait.hidden = true;
+      choices.hidden = true;
       need.hidden = false;
       need.textContent = "Could not reach the server. Try again.";
     });
