@@ -1118,7 +1118,7 @@ def render(plan, notes, person, slot, issued_on):
                 '<div class="active-on" hidden>'
                 '<span class="active-on-label">Started</span>'
                 '<div class="active-on-value">'
-                '<button type="button" class="active-on-clear" aria-label="Reset this day">×</button>'
+                '<button type="button" class="active-on-clear" aria-label="Reset day">×</button>'
                 '<time class="active-on-date"></time>'
                 '</div>'
                 "</div>"
