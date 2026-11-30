@@ -90,7 +90,8 @@ async function landingInstall(plan, today, mode) {
   const menu = await landing(html, mid, '?s=test-slot&home=1');
   assert.equal(menu.destination, '', 'opening the title stays on the main page');
   assert.equal(menu.elements.choices.hidden, false);
-  assert.equal(menu.elements.guide.textContent, 'Choose where to go.');
+  assert.equal(menu.elements.guide.textContent, '');
+  assert.equal(menu.elements.guide.hidden, true);
   const offered = await landingInstall(html, mid, 'offer');
   assert.equal(offered.destination, 'program.html?s=test-slot', 'an install offer does not delay the program');
   assert.equal(offered.shown, false, 'the redirect does not stop on the install button');

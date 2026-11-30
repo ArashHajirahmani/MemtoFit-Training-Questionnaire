@@ -104,6 +104,7 @@ try {
     font-size: 0.98rem;
     line-height: 1.45;
   }
+  .guide[hidden] { display: none; }
   .choice {
     display: flex;
     align-items: center;
@@ -259,7 +260,6 @@ try {
   var DONE_GUIDE = "Well done. This program is finished. Ask your trainer to review it and set your next targets. Update your training profile, then ask your trainer for the next program.";
   var OPEN_GUIDE = "Your program is here. When you want the next one, update your training profile and ask your trainer to build it.";
   var HOLD_GUIDE = "Your program is here.";
-  var MENU_GUIDE = "Choose where to go.";
   var QUESTIONS_GUIDE = "Your trainer has a few questions.";
 
   var hello = document.getElementById("hello");
@@ -350,6 +350,7 @@ try {
     var who = niceName(name);
     hello.textContent = who ? ((back ? "Welcome back, " : "Welcome, ") + who) : (back ? "Welcome back" : "Welcome");
     guide.textContent = text;
+    guide.hidden = !text;
     wait.hidden = true;
     choices.hidden = false;
     if (programOn) {
@@ -449,7 +450,7 @@ try {
         }
         var current = calendarWeek(facts.start);
         if (wantsMenu()) {
-          present(session, true, who, MENU_GUIDE, true, false);
+          present(session, true, who, "", true, false);
           return;
         }
         if (current < facts.weeks - 1) {
