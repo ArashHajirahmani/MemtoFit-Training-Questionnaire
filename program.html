@@ -16,7 +16,16 @@ try {
   try { localStorage.removeItem("memtofit-installed"); } catch (err) {}
   var standalone = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone;
   var fromApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search || "");
+  var hasSlot = /(?:^|[?&])s=/.test(location.search || "");
   if (standalone || fromApp) document.documentElement.classList.add("memtofit-app");
+  if (standalone || fromApp || hasSlot) {
+    document.documentElement.classList.add("memtofit-hold");
+    try {
+      var prev = Number(sessionStorage.getItem("memtofit-transfer") || 0);
+      var age = Date.now() - prev;
+      if (!prev || age < 0 || age > 15000) sessionStorage.setItem("memtofit-transfer", String(Date.now()));
+    } catch (err) {}
+  }
 } catch (e) {}
 </script>
 <meta name="description" content="Your personalized MemtoFit gym program.">
@@ -118,9 +127,63 @@ try {
   }
   .site-foot p { margin: 0; }
   html.memtofit-app #install-card { display: none !important; }
+  #transfer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    padding: 1.5rem;
+    background: #2C4A27;
+    color: #F2F2F2;
+    text-align: center;
+  }
+  html.memtofit-hold #transfer { display: flex; }
+  html.memtofit-hold,
+  html.memtofit-hold body { background: #2C4A27; }
+  html.memtofit-hold body { visibility: hidden; }
+  html.memtofit-hold #transfer,
+  html.memtofit-hold #name-gate { visibility: visible; }
+  .transfer-mark { position: relative; width: 9rem; height: 9rem; }
+  .transfer-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .transfer-mark .orbit { animation: transfer-spin 2.4s linear infinite; }
+  .transfer-copy {
+    margin: 0;
+    max-width: 16rem;
+    font: 600 1.2rem/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @keyframes transfer-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .transfer-mark .orbit { animation: none; }
+  }
 </style>
 </head>
 <body>
+<div id="transfer" role="status" aria-live="polite">
+  <div class="transfer-mark" aria-hidden="true">
+    <svg class="orbit" viewBox="0 0 128 128" fill="none">
+      <g stroke="#D7E8CC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24.2 41A46 46 0 0 1 109.3 56"/>
+        <path d="M100 43.4 109.3 56 113.8 41"/>
+        <path d="M103.8 87A46 46 0 0 1 18.7 72"/>
+        <path d="M28 84.6 18.7 72 14.2 87"/>
+      </g>
+    </svg>
+    <svg class="bell" viewBox="0 0 128 128" fill="none">
+      <g fill="#FAAF58">
+        <rect x="36" y="50" width="12" height="28" rx="3"/>
+        <rect x="46" y="55" width="8" height="18" rx="2.5"/>
+        <rect x="52" y="60" width="24" height="8" rx="3"/>
+        <rect x="74" y="55" width="8" height="18" rx="2.5"/>
+        <rect x="80" y="50" width="12" height="28" rx="3"/>
+      </g>
+    </svg>
+  </div>
+  <p class="transfer-copy">Taking you to today's workout…</p>
+</div>
 <header class="hero">
   <a class="brand" id="home-link" href="./">MemtoFit</a>
   <h1>Program</h1>
@@ -137,6 +200,6 @@ try {
 <script src="crypto.js?v=6"></script>
 <script src="slot.js?v=6"></script>
 <script src="install.js?v=8"></script>
-<script src="program.js?v=17"></script>
+<script src="program.js?v=18"></script>
 </body>
 </html>

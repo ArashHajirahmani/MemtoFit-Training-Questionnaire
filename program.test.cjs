@@ -76,7 +76,7 @@ async function landingInstall(plan, today, mode) {
   const done = await landing(html, new Date(2027, 0, 18));
   assert.match(done.elements.guide.textContent, /program is finished/);
   const empty = await landing('', new Date(2026, 9, 20));
-  assert.match(empty.elements.guide.textContent, /Start the questionnaire/);
+    assert.match(empty.elements.guide.textContent, /Start with your training profile/);
   assert.equal(empty.elements['program-link'].classList.contains('is-disabled'), true);
   const legacy = await landing(html.replace('data-weeks="12"', 'data-weeks=""'), new Date(2026, 9, 20));
   assert.equal(legacy.destination, '', 'unknown legacy dates retain accessible choices');
@@ -97,6 +97,7 @@ async function landingInstall(plan, today, mode) {
   const installSrc = read('install.js');
   const swSrc = read('sw.js');
   const page = read('index.html');
+  assert.equal(page.includes("Taking you to today's workout…"), true);
   assert.equal(page.includes('Install MemtoFit'), true);
   assert.equal(page.includes("Add MemtoFit to your phone's home screen for quick access to your workout program."), true);
   assert.equal(installSrc.includes('15966fb1'), false, 'the slot id stays out of the install script');

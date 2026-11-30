@@ -385,12 +385,55 @@
     });
   }
 
+  function transferRemain() {
+    try {
+      if (typeof sessionStorage === "undefined") return 0;
+      var stamp = Number(sessionStorage.getItem("memtofit-transfer") || 0);
+      if (!stamp) return 0;
+      var age = Date.now() - stamp;
+      if (age < 0 || age > 15000) return 0;
+      return Math.max(0, 1000 - age);
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function endTransfer(now) {
+    var wait = now ? 0 : transferRemain();
+    function done() {
+      try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("memtofit-transfer"); } catch (err) {}
+      try { document.documentElement.classList.remove("memtofit-hold"); } catch (err) {}
+      try {
+        if (!document.querySelectorAll) return;
+        var nodes = document.querySelectorAll("header, main, footer");
+        for (var i = 0; i < nodes.length; i++) nodes[i].removeAttribute("inert");
+      } catch (err) {}
+    }
+    if (wait > 0 && typeof setTimeout === "function") setTimeout(done, wait);
+    else done();
+  }
+
+  try {
+    if (document.documentElement.classList.contains("memtofit-hold") && document.querySelectorAll) {
+      var held = document.querySelectorAll("header, main, footer");
+      for (var n = 0; n < held.length; n++) held[n].setAttribute("inert", "");
+    }
+  } catch (err) {}
+
   function paintPlan(html) {
     html = preparePlan(html);
     if (/^\s*(<!doctype|<html)/i.test(html)) {
       document.body.classList.add("plan-doc");
       frame.classList.add("full");
     }
+    function reveal() {
+      var body = "";
+      try { body = frame.contentDocument && frame.contentDocument.body ? frame.contentDocument.body.innerHTML : ""; } catch (err) {}
+      if (!String(body || "").trim()) return;
+      frame.removeEventListener("load", reveal);
+      endTransfer();
+    }
+    frame.addEventListener("load", reveal);
     frame.srcdoc = html;
   }
 
@@ -410,6 +453,7 @@
   memtofitGate.start().then(function (opened) {
     if (!opened) {
       need.hidden = false;
+      endTransfer(true);
       return;
     }
     session = opened;
@@ -417,6 +461,7 @@
     return loaded.then(function (row) {
       if (!row || !row.plan) {
         later.hidden = false;
+        endTransfer(true);
         return;
       }
       trainerNotes = asTrainerNotes(row.trainer_notes);
@@ -456,8 +501,10 @@
     }).catch(function () {
       app.hidden = false;
       setStatus("That name did not open the program.");
+      endTransfer(true);
     });
   }).catch(function () {
     need.hidden = false;
+    endTransfer(true);
   });
 })();
