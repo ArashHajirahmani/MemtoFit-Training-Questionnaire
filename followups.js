@@ -89,6 +89,16 @@
     return ["- **" + id + ":**", "", value, ""];
   }
 
+  function waiting(text) {
+    var questions = questionsIn(text);
+    if (!questions.length) return false;
+    var answers = answersIn(text);
+    for (var i = 0; i < questions.length; i++) {
+      if (!String(answers[questions[i].id] || "").replace(/\s+/g, " ").trim()) return true;
+    }
+    return false;
+  }
+
   function withAnswers(existing, updates) {
     var questions = questionsIn(existing);
     var answers = answersIn(existing);
@@ -117,6 +127,7 @@
     titleIn: titleIn,
     introIn: introIn,
     build: build,
+    waiting: waiting,
     withAnswers: withAnswers
   };
 })(typeof window !== "undefined" ? window : this);

@@ -52,6 +52,15 @@ class PublisherTests(unittest.TestCase):
         self.assertTrue(all(value == "" for value in fields))
         self.assertNotIn('Setup comfort:', page)
 
+    def test_open_check_in_links_to_the_portal_tile(self):
+        open_text = "# Follow-up\n\n## Questions\n<!-- questions -->\n\n- **q1:** How is the shoulder?\n"
+        page, _ = b.render(plan(), "", "Test", "test-slot", "2026-10-13", open_text)
+        self.assertIn('class="check-in" href="/?s=test-slot&amp;home=1#check-in" target="_top"', page)
+        self.assertIn("A few questions from your trainer", page)
+        answered = open_text + "\n## Answers\n<!-- answers -->\n\n- **q1:** Fine\n"
+        quiet, _ = b.render(plan(), "", "Test", "test-slot", "2026-10-13", answered)
+        self.assertNotIn('class="check-in"', quiet)
+
     def test_footer_preserves_recorded_issue_date(self):
         page, _ = b.render(plan(), "", "Test", "test-slot", "2026-10-13")
         self.assertIn('Issued on <time datetime="2026-10-13">Oct 13, 2026</time>', page)

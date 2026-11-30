@@ -375,6 +375,8 @@
       if (document.documentElement.classList.contains("memtofit-app") || /(?:^|[?&])app=1(?:&|$)/.test(location.search || "")) app = "&app=1";
     } catch (err) {}
     var href = "/?s=" + encodeURIComponent(session.id) + "&home=1" + app;
+    var catalog = window.MEMTOFIT_FOLLOWUPS;
+    if (catalog && catalog.waiting && catalog.waiting(session.row && session.row.followup)) href += "#check-in";
     var css = "h1 a.home{color:inherit;text-decoration:none;cursor:pointer}";
     if (html.indexOf("h1 a.home") === -1 && html.indexOf("</style>") !== -1) {
       html = html.replace("</style>", css + "</style>");
@@ -459,6 +461,7 @@
     session = opened;
     var loaded = session.row ? Promise.resolve(session.row) : memtofitSlot.load(session);
     return loaded.then(function (row) {
+      if (row) session.row = row;
       if (!row || !row.plan) {
         later.hidden = false;
         endTransfer(true);

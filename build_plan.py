@@ -1027,7 +1027,68 @@ def issue_date(value):
     return parsed
 
 
-def render(plan, notes, person, slot, issued_on):
+def _section_body(text, marker):
+    lines = str(text or "").replace("\r\n", "\n").split("\n")
+    body = []
+    on = False
+    fence = f"<!-- {marker} -->"
+    for line in lines:
+        if line == fence:
+            on = True
+            body = []
+            continue
+        if on and (line.startswith("## ") or line.startswith("<!-- ")):
+            break
+        if on:
+            body.append(line)
+    return "\n".join(body).strip()
+
+
+def _bullets(body):
+    lines = str(body or "").split("\n")
+    items = []
+    index = 0
+    while index < len(lines):
+        match = re.match(r"^- \*\*([a-z0-9-]+):\*\*(?: (.*))?$", lines[index])
+        if not match:
+            index += 1
+            continue
+        value = match.group(2)
+        if value is None or value == "":
+            chunks = []
+            index += 1
+            if index < len(lines) and lines[index] == "":
+                index += 1
+            while index < len(lines) and not lines[index].startswith("- **"):
+                chunks.append(lines[index])
+                index += 1
+            items.append((match.group(1), "\n".join(chunks).rstrip("\n")))
+            continue
+        items.append((match.group(1), value))
+        index += 1
+    return items
+
+
+def followup_waiting(text):
+    """True when a check-in question has no answer yet."""
+    questions = []
+    for qid, value in _bullets(_section_body(text, "questions")):
+        prompt = re.sub(r"\s+", " ", value).strip()
+        if prompt:
+            questions.append(qid)
+    if not questions:
+        return False
+    answers = dict(_bullets(_section_body(text, "answers")))
+    return any(not re.sub(r"\s+", " ", answers.get(qid, "")).strip() for qid in questions)
+
+
+def check_in_link(slot):
+    """Program-page link to the portal tile. The tile itself opens the check-in."""
+    href = html.escape(f"/?s={slot}&home=1#check-in", quote=True)
+    return f'<a class="check-in" href="{href}" target="_top">A few questions from your trainer</a>'
+
+
+def render(plan, notes, person, slot, issued_on, followup=""):
     issued = issue_date(issued_on)
     found = sections(notes)
     tables = exercise_rows(found.get("Exercise notes", ""))
@@ -1187,6 +1248,7 @@ def render(plan, notes, person, slot, issued_on):
         "{{START_DATE}}": start_date,
         "{{WEEK_TOTAL}}": total_weeks,
         "{{GOAL}}": html.escape(goal),
+        "{{CHECK_IN}}": check_in_link(slot) if followup_waiting(followup) else "",
         "{{STORAGE_KEY}}": html.escape(f"memtofit-done-{slot}-{issued.isoformat()}"),
         "{{WEEK_BUTTONS}}": "\n    ".join(week_buttons),
         "{{WEEKS_HIDDEN}}": "" if len(weeks) >= 2 else " hidden",
@@ -1243,6 +1305,8 @@ def main():
                         help="Recorded program issue date, YYYY-MM-DD; preserve it for presentation-only rebuilds.")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--encrypt-out", type=Path)
+    parser.add_argument("--followup", type=Path,
+                        help="Check-in text. An unanswered question adds a link to the portal tile.")
     args = parser.parse_args()
     notes = args.notes
     if notes is None:
@@ -1263,6 +1327,7 @@ def main():
         args.name.strip(),
         args.slot.strip(),
         args.issued_on.isoformat(),
+        args.followup.read_text(encoding="utf-8") if args.followup else "",
     )
     if args.out:
         args.out.write_text(page)

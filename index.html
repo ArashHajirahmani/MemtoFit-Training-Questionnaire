@@ -148,6 +148,7 @@ try {
   html.memtofit-app .install-zone { display: none !important; }
   .install-zone { min-height: 9.5rem; }
   .tile.is-pending { pointer-events: none; }
+  .tile[hidden] { display: none; }
   .choice.is-disabled { opacity: 0.45; pointer-events: none; }
   .hint {
     margin: -0.2rem 0 0;
@@ -233,6 +234,7 @@ try {
     <div class="tiles">
       <a class="tile is-pending" id="questionnaire-link" href="questionnaire.html"><img src="icon-training-profile.svg" alt="" width="64" height="64"><span>Your training profile</span></a>
       <a class="tile is-disabled" id="program-link" href="program.html" aria-disabled="true" tabindex="-1"><img src="icon-your-program.svg" alt="" width="64" height="64"><span>Your program</span></a>
+      <a class="tile" id="check-in" href="followup.html" hidden><img src="icon-followup.svg" alt="" width="64" height="64"><span>A few questions from your trainer</span></a>
     </div>
     <div class="install-zone">
     <a class="choice install" id="install-link" href="#install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Install MemtoFit</span></a>
@@ -248,6 +250,7 @@ try {
 <script src="slot.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
 <script src="install.js?v=8"></script>
+<script src="followups.js?v=5"></script>
 <script>
 (function () {
   var TRANSFER_MS = 1000;
@@ -257,6 +260,7 @@ try {
   var OPEN_GUIDE = "Your program is here. When you want the next one, update your training profile and ask your trainer to build it.";
   var HOLD_GUIDE = "Your program is here.";
   var MENU_GUIDE = "Choose where to go.";
+  var QUESTIONS_GUIDE = "Your trainer has a few questions.";
 
   var hello = document.getElementById("hello");
   var need = document.getElementById("need-link");
@@ -365,6 +369,24 @@ try {
     return /(?:^|[?&])home=1(?:&|$)/.test(String(location.search || ""));
   }
 
+  function questionsWaiting(text) {
+    try {
+      var catalog = typeof window !== "undefined" ? window.MEMTOFIT_FOLLOWUPS : null;
+      return !!(catalog && catalog.waiting && catalog.waiting(text || ""));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function showCheckIn(session, open) {
+    var tile = document.getElementById("check-in");
+    if (!tile) return;
+    tile.hidden = !open;
+    if (!open) return;
+    tile.href = "followup.html?s=" + session.id;
+    if (location.hash === "#check-in" && tile.scrollIntoView) tile.scrollIntoView({ block: "center" });
+  }
+
   function present(session, back, name, text, programOn, redirect) {
     function go() {
       var app = "";
@@ -411,8 +433,10 @@ try {
     var pending = session.row ? Promise.resolve(session.row) : memtofitSlot.load(session);
     return pending.then(function (row) {
       var answered = nameFromAnswers(row && row.answers) || session.name;
+      var questionsOpen = questionsWaiting(row && row.followup);
+      showCheckIn(session, questionsOpen);
       if (!row || !row.plan) {
-        present(session, false, answered, NEW_GUIDE, false, false);
+        present(session, false, answered, questionsOpen ? QUESTIONS_GUIDE : NEW_GUIDE, false, false);
         return;
       }
       wait.hidden = false;
@@ -429,7 +453,7 @@ try {
           return;
         }
         if (current < facts.weeks - 1) {
-          present(session, true, who, HOLD_GUIDE, true, true);
+          present(session, true, who, questionsOpen ? QUESTIONS_GUIDE : HOLD_GUIDE, true, !questionsOpen);
           return;
         }
         present(session, true, who, current > facts.weeks ? DONE_GUIDE : CLOSE_GUIDE, true, false);
