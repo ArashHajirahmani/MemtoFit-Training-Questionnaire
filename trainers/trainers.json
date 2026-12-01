@@ -1,0 +1,71 @@
+{
+  "_note": "Admin-edited. Roya, Nima and John are SAMPLE trainers with sample text. Run: python3 build_trainers.py",
+  "trainers": [
+    {
+      "slug": "roya",
+      "name": "Roya Karimi",
+      "nickname": "Roya",
+      "eyebrow": "Personal Trainer",
+      "role": "Certified Personal Trainer · Strength & Mobility",
+      "pill": "Sample profile · Strength that lasts",
+      "summary": "Helps busy beginners build strength safely, with a focus on posture, glutes and shoulders.",
+      "education": [
+        "Sample Certified Personal Trainer",
+        "Sample Mobility & Corrective Exercise",
+        "CPR / First Aid (sample)"
+      ],
+      "bio": "This is sample text for Roya's profile. Roya started training after a desk job left her with back stiffness, and she has spent the years since helping people like her feel strong again. She keeps programs simple, explains every change, and cares most about consistency over perfection. Her students usually say the same thing: they finally know what to do when they walk into the gym.",
+      "photo": "img/roya.svg",
+      "socials": {
+        "instagram": "https://www.instagram.com/",
+        "telegram": "https://t.me/"
+      },
+      "order": 1,
+      "active": true
+    },
+    {
+      "slug": "nima",
+      "name": "Nima Rahmani",
+      "nickname": "Nima",
+      "eyebrow": "Personal Trainer",
+      "role": "Certified Personal Trainer · Hypertrophy",
+      "pill": "Sample profile · Steady, measurable progress",
+      "summary": "Builds muscle-focused programs for lifters with a few years of training who want the next step.",
+      "education": [
+        "Sample Certified Personal Trainer",
+        "Sample Strength & Conditioning Coach",
+        "CPR / First Aid (sample)"
+      ],
+      "bio": "This is sample text for Nima's profile. Nima coaches lifters who already know the basics and want structured progress. He tracks loads closely, adjusts volume when recovery slips, and prefers fewer exercises done well. Outside the gym he is a weekend cyclist and a firm believer in sleep as the most underrated training tool.",
+      "photo": "img/nima.svg",
+      "socials": {
+        "instagram": "https://www.instagram.com/",
+        "linkedin": "https://www.linkedin.com/"
+      },
+      "order": 2,
+      "active": true
+    },
+    {
+      "slug": "john",
+      "name": "John Smith",
+      "nickname": "John",
+      "eyebrow": "Personal Trainer",
+      "role": "Certified Personal Trainer · Fat Loss & Conditioning",
+      "pill": "Sample profile · Simple plans you can keep",
+      "summary": "Coaches beginners and returning lifters through fat loss with short, repeatable sessions.",
+      "education": [
+        "Sample Certified Personal Trainer",
+        "Sample Nutrition Coaching Basics",
+        "CPR / First Aid (sample)"
+      ],
+      "bio": "This is sample text for John's profile. John came back to training after years away and knows how hard the first month feels. He builds plans around the time people really have, keeps every session under an hour, and checks in on sleep and steps as much as on lifts. His students like that nothing in the plan is there without a reason.",
+      "photo": "img/john.svg",
+      "socials": {
+        "instagram": "https://www.instagram.com/",
+        "telegram": "https://t.me/"
+      },
+      "order": 3,
+      "active": true
+    }
+  ]
+}

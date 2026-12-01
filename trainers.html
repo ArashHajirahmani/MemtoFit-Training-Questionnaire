@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C4A27">
+<title>Our trainers · MemtoFit</title>
+<meta name="description" content="Meet the MemtoFit trainers.">
+<link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" sizes="180x180">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="MemtoFit">
+<meta property="og:url" content="https://memtofit.memtoria.com/trainers.html">
+<meta property="og:title" content="Our trainers · MemtoFit">
+<meta property="og:description" content="Meet the MemtoFit trainers.">
+<meta property="og:image" content="https://memtofit.memtoria.com/og-image.jpg?v=2">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--green:#2C4A27;--green-deep:#20391d;--orange:#FAAF58;--cream:#F7F5EF;--paper:#FFFEFA;
+--ink:#20251e;--muted:#687064;--line:#e7e6dc}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);overflow-x:hidden;
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+a{color:inherit}
+
+.hero{background:var(--green);color:#F2F2F2;padding:1.35rem 1.1rem 1.5rem;text-align:center}
+.brand{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:.04em;color:var(--orange)}
+.hero h1{margin:.6rem 0 .3rem;font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:-.02em}
+.hero p.sub{margin:0 auto;max-width:28rem;opacity:.88;font-size:.95rem}
+.wrap{max-width:64rem;margin:0 auto;padding:1.1rem .8rem 2rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+@media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}}
+@media (min-width:1080px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--paper);border:1px solid rgba(44,74,39,.12);
+border-radius:16px;text-decoration:none;color:var(--ink);box-shadow:0 10px 28px rgba(32,57,29,.07);
+transition:transform .15s ease,box-shadow .15s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-2px);box-shadow:0 16px 36px rgba(32,57,29,.13)}
+.tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 30%;background:#e9e3d6}
+.tile .body{padding:.65rem .75rem .85rem;border-top:4px solid var(--orange)}
+.tile h2{margin:0;font-size:1rem;line-height:1.25;color:var(--green);overflow-wrap:anywhere}
+.tile .role{margin:.15rem 0 .35rem;color:var(--muted);font-size:.74rem;font-weight:650;line-height:1.3}
+.tile .sum{margin:0;font-size:.83rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foot{padding:1rem;text-align:center;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="brand">MemtoFit</p>
+  <h1>Our trainers</h1>
+  <p class="sub">A named trainer reviews every program before you start.</p>
+</header>
+<main class="wrap"><div class="grid">
+    <a class="tile" href="trainers/roya.html">
+      <img src="trainers/img/roya.svg" alt="" loading="lazy" width="300" height="300">
+      <div class="body">
+        <h2>Roya</h2>
+        <p class="role">Certified Personal Trainer · Strength &amp; Mobility</p>
+        <p class="sum">Helps busy beginners build strength safely, with a focus on posture, glutes and shoulders.</p>
+      </div>
+    </a>
+    <a class="tile" href="trainers/nima.html">
+      <img src="trainers/img/nima.svg" alt="" loading="lazy" width="300" height="300">
+      <div class="body">
+        <h2>Nima</h2>
+        <p class="role">Certified Personal Trainer · Hypertrophy</p>
+        <p class="sum">Builds muscle-focused programs for lifters with a few years of training who want the next step.</p>
+      </div>
+    </a>
+    <a class="tile" href="trainers/john.html">
+      <img src="trainers/img/john.svg" alt="" loading="lazy" width="300" height="300">
+      <div class="body">
+        <h2>John</h2>
+        <p class="role">Certified Personal Trainer · Fat Loss &amp; Conditioning</p>
+        <p class="sum">Coaches beginners and returning lifters through fat loss with short, repeatable sessions.</p>
+      </div>
+    </a>
+</div></main>
+<footer class="foot">© 2026 memtoria.com</footer>
+</body>
+</html>
