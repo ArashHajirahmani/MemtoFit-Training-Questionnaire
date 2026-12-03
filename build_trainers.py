@@ -236,16 +236,15 @@ def focus(t: dict) -> tuple[float, float]:
         return .5, .25
 
 
+CARD_TAGLINE = "Let's reach your goals together."
+
+
 def card_data(t: dict) -> dict:
-    """What the preview card shows. title / specialties may be set in trainers.json; otherwise they come from role
-    ("Certified Personal Trainer · Strength, Fat Loss & Conditioning")."""
-    role = str(t.get("role", ""))
-    title, _, rest = role.partition("·")
-    specialties = t.get("specialties")
-    if specialties is None:
-        specialties = [s.strip() for s in rest.replace(" & ", ", ").split(",") if s.strip()]
+    """What the preview card shows. card_title / card_tagline may be set in trainers.json; the title otherwise comes
+    from role ("Certified Personal Trainer · Strength, Fat Loss & Conditioning")."""
+    title = str(t.get("role", "")).partition("·")[0].strip()
     return {"name": t["name"], "role": t.get("eyebrow") or "Personal Trainer",
-            "title": t.get("card_title") or title.strip(), "specialties": specialties[:4],
+            "title": t.get("card_title") or title, "tagline": t.get("card_tagline") or CARD_TAGLINE,
             "photo": (ROOT / "trainers" / t["photo"]).resolve().as_uri(),
             "focus": t.get("card_focus") or t.get("photo_focus") or "50% 35%"}
 
