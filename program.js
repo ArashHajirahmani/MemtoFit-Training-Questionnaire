@@ -366,6 +366,11 @@
       if (html.indexOf("</style>") !== -1) html = html.replace("</style>", css + "</style>");
       html = html.replace("</body>", foot + "</body>");
     }
+    if (html.indexOf("privacy.html") === -1) {
+      var legal = '<p style="margin-top:2px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> · ' +
+        '<a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a></p>';
+      html = html.replace(/(<footer class="site-foot">[\s\S]*?)(<\/footer>)/, "$1" + legal + "$2");
+    }
     return html;
   }
 

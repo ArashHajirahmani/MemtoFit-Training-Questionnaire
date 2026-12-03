@@ -192,7 +192,7 @@
 
   function badge(status) {
     var s = STATUS[status] || STATUS.none;
-    return '<span class="badge st-' + esc(status || "none") + '" title="' + esc(s[1]) + '">' + esc(s[0]) + "</span>";
+    return '<span class="badge st-' + esc(status || "none") + '" data-tip="' + esc(s[1]) + '">' + esc(s[0]) + "</span>";
   }
 
   function bar(p) {
@@ -210,6 +210,35 @@
     var v = Number(n) || 0;
     return (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2) + " CAD";
   }
+
+  /* Short hover tips: any element with data-tip="…" (one shared box, never clipped by cards). */
+  (function tips() {
+    var box = null, owner = null;
+    function show(el) {
+      var text = el.getAttribute("data-tip");
+      if (!text) return;
+      if (!box) { box = document.createElement("div"); box.className = "tipbox"; box.setAttribute("role", "tooltip"); document.body.appendChild(box); }
+      owner = el;
+      box.textContent = text;
+      box.hidden = false;
+      var r = el.getBoundingClientRect();
+      var w = box.offsetWidth, h = box.offsetHeight;
+      var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+      var top = r.top - h - 8;
+      if (top < 8) top = r.bottom + 8;
+      box.style.left = left + "px";
+      box.style.top = top + "px";
+    }
+    function hide(el) { if (box && (!el || el === owner)) { box.hidden = true; owner = null; } }
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest && e.target.closest("[data-tip]");
+      if (el && el !== owner) show(el); else if (!el) hide();
+    });
+    document.addEventListener("focusin", function (e) { var el = e.target.closest && e.target.closest("[data-tip]"); if (el) show(el); });
+    document.addEventListener("focusout", function () { hide(); });
+    document.addEventListener("scroll", function () { hide(); }, true);
+    document.addEventListener("click", function () { hide(); });
+  })();
 
   window.coach = {
     start: start,

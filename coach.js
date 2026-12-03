@@ -12,35 +12,49 @@
   function loadPhotos() {
     return fetch("trainers/trainers.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
       .then(function (data) {
-        (data.trainers || []).forEach(function (t) { photoBySlug[t.slug] = "trainers/" + t.photo; });
+        (data.trainers || []).forEach(function (t) {
+          photoBySlug[t.slug] = { src: "trainers/" + (t.avatar || t.photo), focus: t.avatar ? "50% 50%" : (t.photo_focus || "50% 25%") };
+        });
       }).catch(function () {});
+  }
+
+  function wallet(p) {
+    var w = p.wallet;
+    if (!w || !w.label) return "";
+    var notes = (w.notes || []).map(function (n) {
+      var link = n.link && /^https:\/\//.test(n.link)
+        ? '<a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.link_text || n.link) + "</a>" : "";
+      return esc(n.text || "") + link;
+    }).join("<br>");
+    return '<div class="balance"><div class="lbl">' + esc(w.label) + "</div>" +
+      '<div class="amt">' + esc(C.money(w.balance_cad)) +
+        (notes ? ' <span class="info"><button type="button" aria-label="About payouts" aria-expanded="false" data-tip="About payouts">!</button>' +
+          '<span class="pop" hidden>' + notes + "</span></span>" : "") + "</div>" +
+      '<div class="credits">' + p.students + (p.students === 1 ? " student" : " students") + " · " +
+        (p.plans_issued || 0) + (p.plans_issued === 1 ? " plan issued" : " plans issued") + "</div></div>";
   }
 
   function shell() {
     var p = profile;
     var counts = p.status_counts || {};
     var action = (counts.intake || 0) + (counts.pending || 0) + (counts.review || 0);
-    var photo = photoBySlug[p.slug] || "trainers/img/" + p.slug + ".svg";
+    var photo = photoBySlug[p.slug] || { src: "trainers/img/" + p.slug + ".jpg", focus: "50% 25%" };
     app.innerHTML =
       '<section class="band">' +
-        '<img class="me" src="' + esc(photo) + '" alt="">' +
+        '<img class="me" src="' + esc(photo.src) + '" alt="" style="object-position:' + esc(photo.focus) + '">' +
         '<div><h1>Hi, ' + esc(p.display_name) + "</h1>" +
-          '<p class="sub"><a href="trainers/' + esc(p.slug) + '.html" target="_blank" rel="noopener">View my public profile ↗</a>' +
-          ' · Referral code <b>' + esc(p.ref_code || "—") + "</b></p></div>" +
-        '<div class="balance"><div class="lbl">Account balance</div>' +
-          '<div class="amt">' + esc(C.money(p.balance_cad)) +
-            ' <span class="info"><button type="button" aria-label="About payouts" aria-expanded="false">!</button>' +
-            '<span class="pop" hidden>Exchange rate @ <a href="https://t.me/mesghalexchange" target="_blank" rel="noopener">t.me/mesghalexchange</a>.<br>A $20 flat transfer fee might be applied.</span></span></div>' +
-          '<div class="credits">' + (p.credits.full || 0) + " full · " + (p.credits.half || 0) + " half referral credits</div></div>" +
+          '<p class="sub"><a href="trainers/' + esc(p.slug) + '.html" target="_blank" rel="noopener" data-tip="Open the page students and visitors see">View my public profile ↗</a></p></div>' +
+        wallet(p) +
       "</section>" +
       '<nav class="tiles" aria-label="Dashboard">' +
-        tile("students", '<img src="icon-students.svg" alt="">', "My students", p.students + " assigned", action) +
-        tile("network", '<span class="glyph" aria-hidden="true">🌳</span>', "Student network", "Referrals", 0) +
-        tile("history", '<span class="glyph" aria-hidden="true">🧾</span>', "Coaching history", "Programs & credits", 0) +
-        tile("standards", '<span class="glyph" aria-hidden="true">📌</span>', "My standards", (p.standards.length + p.videos.length) + " saved", 0) +
+        tile("students", "icon-students.svg", "My students", p.students + " assigned", action, "Everyone assigned to you, with what needs your attention") +
+        tile("network", "icon-student-network.svg", "Student network", "Who joined through whom", 0, "Students who came through you or your students") +
+        tile("history", "icon-coaching-history.svg", "Coaching history", "Programs & credits", 0, "Programs you coached and what you earned") +
+        tile("standards", "icon-my-standards.svg", "My standards", (p.standards.length + p.videos.length) + " saved", 0, "Rules and videos you asked to apply to all your students") +
       "</nav>" +
       '<section class="panel" id="view"></section>';
     var info = app.querySelector(".info");
+    if (!info) return;
     var btn = info.querySelector("button");
     var pop = info.querySelector(".pop");
     btn.addEventListener("click", function (e) {
@@ -51,8 +65,8 @@
     document.addEventListener("click", function () { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); });
   }
 
-  function tile(view, icon, title, sub, count) {
-    return '<a class="tile" data-view="' + view + '" href="#' + view + '">' + icon +
+  function tile(view, icon, title, sub, count, tip) {
+    return '<a class="tile" data-view="' + view + '" href="#' + view + '" data-tip="' + esc(tip) + '"><img src="' + icon + '" alt="">' +
       "<span>" + esc(title) + "</span><small>" + esc(sub) + "</small>" +
       (count ? '<span class="count" title="Needs your attention">' + count + "</span>" : "") + "</a>";
   }
@@ -75,28 +89,66 @@
 
   var ACTION = { intake: "Add your intake input", pending: "Review and confirm", review: "Read the feedback" };
 
+  var ORDER = { review: 0, intake: 1, pending: 2, changes: 3, published: 4, archived: 5, none: 6 };
+  var COLS = [
+    { key: "name", label: "Name", tip: "Sort by name" },
+    { key: "progress", label: "Program progress", tip: "Sort by how far into the program they are" },
+    { key: "status", label: "Status", tip: "Sort by status: what needs you first" },
+    { key: "activity", label: "Last activity", tip: "Sort by their latest intake or note" }
+  ];
+  var sortBy = { key: "status", dir: 1 };
+
+  function sortValue(r, key) {
+    if (key === "name") return String(r.name || "").toLowerCase();
+    if (key === "status") return ORDER[r.status] == null ? 9 : ORDER[r.status];
+    if (key === "activity") return r.last_activity || "";
+    var p = C.progress(r.start_on, r.weeks, r.end_on);
+    return r.start_on ? (p.pct || 0) + (C.asDate(r.start_on) > new Date() ? -1 : 0) : -2;
+  }
+
   function students(box) {
     once("students", function () { return C.call("trainer_students", {}); }).then(function (rows) {
       if (!rows.length) {
         box.innerHTML = '<h2>My students</h2><p class="empty">No students are assigned to you yet.</p>';
         return;
       }
-      box.innerHTML = '<h2>My students <span class="muted">· ' + rows.length + "</span></h2>" +
-        '<table class="list"><thead><tr><th>Name</th><th>Program progress</th><th>Status</th><th>Last activity</th><th></th></tr></thead><tbody>' +
-        rows.map(function (r) {
-          var p = C.progress(r.start_on, r.weeks, r.end_on);
-          return '<tr class="click" data-k="' + esc(r.handle) + '" tabindex="0">' +
-            "<td><b>" + esc(r.name) + "</b>" + (r.title ? '<br><span class="muted small">' + esc(r.title) + "</span>" : "") + "</td>" +
-            "<td>" + C.bar(p) + "</td>" +
-            "<td>" + C.badge(r.status) + "</td>" +
-            '<td class="muted small">' + esc(C.fmtDate(r.last_activity)) + "</td>" +
-            '<td class="hint-act">' + esc(ACTION[r.status] || "") + " →</td></tr>";
-        }).join("") + "</tbody></table>";
-      Array.prototype.forEach.call(box.querySelectorAll("tr.click"), function (tr) {
-        function go() { location.href = C.link("coach-student.html", { k: tr.dataset.k }); }
-        tr.addEventListener("click", go);
-        tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-      });
+      function draw() {
+        var list = rows.slice().sort(function (a, b) {
+          var x = sortValue(a, sortBy.key), y = sortValue(b, sortBy.key);
+          if (x < y) return -sortBy.dir;
+          if (x > y) return sortBy.dir;
+          return String(a.name).localeCompare(String(b.name));
+        });
+        box.innerHTML = '<h2>My students <span class="muted">· ' + rows.length + "</span></h2>" +
+          '<table class="list"><thead><tr>' + COLS.map(function (c) {
+            var on = sortBy.key === c.key;
+            return '<th aria-sort="' + (on ? (sortBy.dir > 0 ? "ascending" : "descending") : "none") + '"><button class="sort' + (on ? " on" : "") +
+              '" type="button" data-sort="' + c.key + '" data-tip="' + esc(c.tip) + '">' + esc(c.label) +
+              '<span class="arr" aria-hidden="true">' + (on ? (sortBy.dir > 0 ? "▲" : "▼") : "↕") + "</span></button></th>";
+          }).join("") + "<th></th></tr></thead><tbody>" +
+          list.map(function (r) {
+            var p = C.progress(r.start_on, r.weeks, r.end_on);
+            return '<tr class="click" data-k="' + esc(r.handle) + '" tabindex="0">' +
+              "<td><b>" + esc(r.name) + "</b>" + (r.title ? '<br><span class="muted small">' + esc(r.title) + "</span>" : "") + "</td>" +
+              "<td>" + C.bar(p) + "</td>" +
+              "<td>" + C.badge(r.status) + "</td>" +
+              '<td class="muted small">' + esc(C.fmtDate(r.last_activity)) + "</td>" +
+              '<td class="hint-act">' + esc(ACTION[r.status] || "Open") + " →</td></tr>";
+          }).join("") + "</tbody></table>";
+        Array.prototype.forEach.call(box.querySelectorAll("button[data-sort]"), function (b) {
+          b.addEventListener("click", function () {
+            var key = b.dataset.sort;
+            sortBy = { key: key, dir: sortBy.key === key ? -sortBy.dir : (key === "activity" || key === "progress" ? -1 : 1) };
+            draw();
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll("tr.click"), function (tr) {
+          function go() { location.href = C.link("coach-student.html", { k: tr.dataset.k }); }
+          tr.addEventListener("click", go);
+          tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+        });
+      }
+      draw();
     }, fail(box));
   }
 
@@ -120,7 +172,7 @@
           (children.length ? "<ul>" + children.map(li).join("") + "</ul>" : "") + "</li>";
       }
       var top = kids.root || [];
-      box.innerHTML = "<h2>Student network</h2>" +
+      box.innerHTML = '<h2>Student network <span class="muted">· your referral code <b>' + esc(profile.ref_code || "—") + "</b></span></h2>" +
         '<div class="stats"><div class="stat"><b>' + brought + '</b><span>brought by you</span></div>' +
         '<div class="stat"><b>' + active + "</b><span>active of " + nodes.length + "</span></div>" +
         '<div class="stat"><b>' + full + '</b><span>full-credit links</span></div>' +

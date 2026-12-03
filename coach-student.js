@@ -95,10 +95,11 @@
                '<div class="row"><label><input type="checkbox" name="all"> Approved method for all my students</label></div>' +
                '<textarea name="body" placeholder="Optional note"></textarea>'
              : '<textarea name="body" placeholder="' + esc(o.placeholder || "Your comment") + '" required></textarea>') +
-      '<div class="row"><label><input type="checkbox" name="learn"> Learn this</label>' +
+      '<div class="row"><label data-tip="Remember this for later programs"><input type="checkbox" name="learn"> Learn this</label>' +
       '<span class="scope" hidden><label><input type="radio" name="scope" value="student" checked> this student always</label>' +
       '<label><input type="radio" name="scope" value="trainer"> all my students</label></span></div>' +
-      '<div class="row"><button class="btn" type="submit">Save draft</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div></form>';
+      '<div class="row"><button class="btn" type="submit" data-tip="Keep it as a draft. Nothing is sent until you submit">Save draft</button>' +
+      '<button class="btn ghost" type="button" data-cancel data-tip="Close without saving">Cancel</button></div></form>';
   }
 
   function bindForms(root, after) {
@@ -154,13 +155,13 @@
   /* ───────── header + tiles ───────── */
 
   var TILES = [
-    ["intake", "📋", "Intake summary"],
-    ["intakes", "🗂️", "Intake archive"],
-    ["program", "🏋️", "Current program"],
-    ["programs", "📚", "Program archive"],
-    ["photos", "📸", "Photos"],
-    ["review", "✅", "Review & submit"],
-    ["voice", "🎙️", "Voice note"]
+    ["intake", "icon-intake-summary.svg", "Intake summary", "Their latest answers, with your intake input"],
+    ["intakes", "icon-intake-archive.svg", "Intake archive", "Every intake they sent, newest first"],
+    ["program", "icon-current-program.svg", "Current program", "This program, loads and comments"],
+    ["programs", "icon-program-archive.svg", "Program archive", "Earlier programs, read-only"],
+    ["photos", "icon-photos.svg", "Photos", "Progress photos: pick dates and compare"],
+    ["review", "icon-review-submit.svg", "Review & submit", "Send your comments or confirm the plan"],
+    ["voice", "icon-voice-note.svg", "Voice note", "Record a short message the student hears"]
   ];
 
   function drafts() { return S.comments.filter(function (c) { return c.status === "draft"; }); }
@@ -181,8 +182,9 @@
       (msg ? '<p class="callout' + (S.status === "changes" ? " info2" : "") + '">' + esc(msg) + "</p>" : "") +
       '<nav class="tiles seven" aria-label="Student sections">' + TILES.map(function (t) {
         var count = t[0] === "review" && d ? '<span class="count">' + d + "</span>" : "";
-        return '<a class="tile" data-view="' + t[0] + '" href="#' + t[0] + '"><span class="glyph" aria-hidden="true">' + t[1] +
-          "</span><span>" + esc(t[2]) + "</span>" + count + "</a>";
+        var icon = /\.svg$/.test(t[1]) ? '<img src="' + t[1] + '" alt="">' : '<span class="glyph" aria-hidden="true">' + t[1] + "</span>";
+        return '<a class="tile" data-view="' + t[0] + '" href="#' + t[0] + '" data-tip="' + esc(t[3]) + '">' + icon +
+          "<span>" + esc(t[2]) + "</span>" + count + "</a>";
       }).join("") + "</nav>" + '<section class="panel" id="view"></section>';
   }
 
@@ -275,8 +277,8 @@
     var canInput = S.status === "intake";
     var inputHtml = '<div class="sumsec" id="intake-input" style="margin-bottom:1rem"><h3>Your intake input <span class="muted" style="text-transform:none;letter-spacing:0">· the student never sees this</span></h3>' +
       (mine.length ? mine.map(commentHtml).join("") : (canInput ? "" : '<p class="muted small">No intake input for this student.</p>')) +
-      (canInput ? '<div class="btnrow"><button class="btn ghost" type="button" id="add-input">+ Add input (day split, focus, cautions…)</button>' +
-        (mine.some(function (c) { return c.status === "draft"; }) ? '<button class="btn alt" type="button" id="send-input">Send intake input</button>' : "") + "</div>" : "") +
+      (canInput ? '<div class="btnrow"><button class="btn ghost" type="button" id="add-input" data-tip="Write a note the AI uses when it builds the program">+ Add input (day split, focus, cautions…)</button>' +
+        (mine.some(function (c) { return c.status === "draft"; }) ? '<button class="btn alt" type="button" id="send-input" data-tip="Send your drafts to MemtoFit. The student never sees them">Send intake input</button>' : "") + "</div>" : "") +
       "</div>";
     box.innerHTML = '<h2>Intake summary <span class="muted">· submitted ' + esc(C.fmtDate(latest.submitted_at)) + "</span></h2>" +
       inputHtml + summaryHtml(latest, true);
@@ -326,6 +328,22 @@
       "<span>Last <b>" + esc(last.v) + " " + esc(s.unit) + "</b> · " + esc(C.fmtDate(last.date, false)) + "</span></div>";
   }
 
+  function rowHtml(r, prog, canEdit, prefix) {
+    var ref = prefix + r.key;
+    var label = (prefix ? "Extras · " : "") + r.label;
+    var vid = S.videos[r.key];
+    var cms = ["sets_reps", "exercise", "video"].map(function (k) { return commentsFor(prog.id, k, ref).map(commentHtml).join(""); }).join("");
+    return '<div class="ex" data-ref="' + esc(ref) + '" data-label="' + esc(label) + '"><div class="top">' +
+      '<button class="name" type="button" data-chart="' + esc(r.key) + '" data-title="' + esc(r.label) + '" data-tip="Show every logged load for this exercise">' + esc(r.label) + "</button>" +
+      '<span class="sets">' + esc(r.sets) + (r.ss ? '<span class="ss">SUPERSET</span>' : "") + "</span></div>" +
+      (prefix ? "" : loadsLine(r, prog)) +
+      (vid ? '<div class="vid">▶ <a href="' + esc(vid) + '" target="_blank" rel="noopener noreferrer">Your approved video</a></div>' : "") +
+      cms +
+      (canEdit ? '<div class="acts"><button class="chip" type="button" data-c="sets_reps" data-tip="Suggest different sets, reps or time">Sets / reps</button>' +
+        '<button class="chip" type="button" data-c="exercise" data-tip="Suggest a different exercise">Exercise</button>' +
+        '<button class="chip" type="button" data-c="video" data-tip="Add a YouTube link showing how to do it">Video link</button></div>' : "") + "</div>";
+  }
+
   function programHtml(copy, prog, canEdit) {
     var notes = S.notes || {};
     var days = copy.days.map(function (d) {
@@ -333,32 +351,23 @@
       var dayLabel = "Day " + d.day + (copy.days.some(function (x) { return x.week !== 1; }) ? " · Week " + d.week : "") + " · " + d.weekday;
       var note = prog.id === (S.current && S.current.id) ? notes[d.key] : null;
       var noteText = note && typeof note === "object" ? note.v : note;
-      var rows = d.rows.map(function (r) {
-        var vid = S.videos[r.key];
-        var cms = ["sets_reps", "exercise", "video"].map(function (k) { return commentsFor(prog.id, k, r.key).map(commentHtml).join(""); }).join("");
-        return '<div class="ex" data-ref="' + esc(r.key) + '" data-label="' + esc(r.label) + '"><div class="top">' +
-          '<button class="name" type="button" data-chart="' + esc(r.key) + '" data-title="' + esc(r.label) + '" title="Show load history">' + esc(r.label) + "</button>" +
-          '<span class="sets">' + esc(r.sets) + (r.ss ? '<span class="ss">SUPERSET</span>' : "") + "</span></div>" +
-          loadsLine(r, prog) +
-          (vid ? '<div class="vid">▶ <a href="' + esc(vid) + '" target="_blank" rel="noopener noreferrer">Your approved video</a></div>' : "") +
-          cms +
-          (canEdit ? '<div class="acts"><button class="chip" type="button" data-c="sets_reps">Sets / reps</button>' +
-            '<button class="chip" type="button" data-c="exercise">Exercise</button>' +
-            '<button class="chip" type="button" data-c="video">Video link</button></div>' : "") + "</div>";
-      }).join("");
+      var rows = d.rows.map(function (r) { return rowHtml(r, prog, canEdit, ""); }).join("");
       return '<article class="day" data-ref="' + esc(dayRef) + '" data-label="' + esc(dayLabel) + '"><header><div><b>' + esc(dayLabel) + "</b><span>" + esc(d.focus) + "</span></div>" +
-        (canEdit ? '<button class="chip" type="button" data-c="day">Muscle groups</button>' : "") + "</header>" +
+        (canEdit ? '<button class="chip" type="button" data-c="day" data-tip="Ask for different muscle groups on this day">Muscle groups</button>' : "") + "</header>" +
         '<div class="daycm" style="padding:0 .9rem">' + commentsFor(prog.id, "day", dayRef).map(commentHtml).join("") + "</div>" +
         '<div class="rows">' + rows + "</div>" +
         (noteText ? '<div class="snote"><b>Student note</b> · ' + esc(C.fmtDate(note.at, false)) + "<br>" + esc(noteText) + "</div>" : "") +
         "</article>";
     }).join("");
-    var extras = (copy.extras || []).length ? '<div class="extras card"><b>Rest-day extras</b><div class="small muted">' +
-      copy.extras.map(function (r) { return esc(r.label) + " — " + esc(r.sets); }).join(" · ") + "</div></div>" : "";
+    var extras = (copy.extras || []).length ? '<article class="extras card day" data-ref="extras" data-label="Rest-day extras">' +
+      '<header style="background:none;color:inherit;padding:0"><div><b>Rest-day extras</b><span class="muted small">Optional work on days off</span></div>' +
+      (canEdit ? '<button class="chip" type="button" data-c="day" data-tip="Comment on the rest-day extras as a whole">Comment on extras</button>' : "") + "</header>" +
+      '<div class="daycm">' + commentsFor(prog.id, "day", "extras").map(commentHtml).join("") + "</div>" +
+      '<div class="rows">' + copy.extras.map(function (r) { return rowHtml(r, prog, canEdit, "extras:"); }).join("") + "</div></article>" : "";
     var whole = commentsFor(prog.id, "program", "program").map(commentHtml).join("");
     return '<div class="prog-head"><div><h2>' + esc(copy.title) + '</h2><span class="muted small">' + esc(C.fmtDate(prog.start_on)) + " – " +
       esc(C.fmtDate(prog.end_on)) + " · " + esc(prog.weeks) + " weeks · " + C.badge(prog.status) + "</span></div>" +
-      (canEdit ? '<button class="btn ghost" type="button" id="whole">Comment on the whole program</button>' : "") + "</div>" +
+      (canEdit ? '<button class="btn ghost" type="button" id="whole" data-tip="A note about the program as a whole">Comment on the whole program</button>' : "") + "</div>" +
       '<div id="wholecm">' + whole + "</div>" +
       '<div class="days">' + days + "</div>" + extras +
       '<p class="muted small" style="margin-top:.8rem">Click an exercise name to see every logged load across programs.</p>';
@@ -375,8 +384,9 @@
         var kind = b.dataset.c;
         if (kind === "day") {
           var day = b.closest(".day");
+          var isExtras = day.dataset.ref === "extras";
           openForm(day.querySelector(".daycm"), { kind: "day", ref: day.dataset.ref, label: day.dataset.label, programId: prog.id,
-            placeholder: "Muscle groups for this day, e.g. move calves to Day 1" }, redraw);
+            placeholder: isExtras ? "e.g. add 10 min of mobility; drop the incline walk" : "Muscle groups for this day, e.g. move calves to Day 1" }, redraw);
           return;
         }
         var ex = b.closest(".ex");
@@ -491,7 +501,7 @@
         esc(C.fmtDate(new Date(t))) + "</text>";
     }).join("");
     body.innerHTML = '<div class="toolbar"><span class="muted small">' + pts.length + " logged sessions · best <b>" + esc(best.v) + " " + esc(s.unit) +
-      '</b> on ' + esc(C.fmtDate(best.date)) + '</span><span class="sp" style="flex:1"></span><div class="seg"><button type="button" class="on" data-m="chart">Chart</button><button type="button" data-m="table">Table</button></div></div>' +
+      '</b> on ' + esc(C.fmtDate(best.date)) + '</span><span class="sp" style="flex:1"></span><div class="seg"><button type="button" class="on" data-m="chart" data-tip="Show as a chart">Chart</button><button type="button" data-m="table" data-tip="Show as a table">Table</button></div></div>' +
       '<div class="chart" id="chartbox"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Load over time for ' + esc(title) + '">' + bands +
       ticks.map(function (v) {
         return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e2ddd1" stroke-width="1"/>' +
@@ -558,16 +568,18 @@
       var TAGS = ["front", "back", "left", "right"];
       var pos = "front";
       box.innerHTML = '<h2>Photos <span class="muted">· tick up to 3 dates, pick a position, compare</span></h2>' +
-        '<div class="toolbar"><div class="seg" id="pos">' + TAGS.map(function (t) {
-          return '<button type="button" data-t="' + t + '"' + (t === pos ? ' class="on"' : "") + ">" + t.charAt(0).toUpperCase() + t.slice(1) + "</button>";
-        }).join("") + '</div><button class="btn" type="button" id="cmp" disabled>Compare</button><span class="muted small" id="sel">0 of 3 selected</span></div>' +
         '<table class="list gal"><thead><tr><th></th><th style="text-align:left">Date · weight</th><th>Front</th><th>Back</th><th>Left</th><th>Right</th></tr></thead><tbody>' +
         dates.map(function (d) {
           var row = byDate[d];
           return '<tr><td><input type="checkbox" data-d="' + esc(d) + '" aria-label="Select ' + esc(d) + '"></td><td class="d"><b>' + esc(C.fmtDate(d)) + "</b><br>" +
             '<span class="muted small">' + esc(row.weight || "") + "</span></td>" +
             TAGS.map(function (t) { return "<td>" + (row.tags[t] ? '<img class="thumb" data-id="' + esc(row.tags[t].id) + '" alt="' + t + " " + esc(d) + '">' : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>";
-        }).join("") + '</tbody></table><div class="compare" id="compare"></div>';
+        }).join("") + '</tbody></table><div class="compare" id="compare"></div>' +
+        '<div class="dock"><div class="toolbar"><div class="seg" id="pos">' + TAGS.map(function (t) {
+          return '<button type="button" data-t="' + t + '" data-tip="Compare the ' + t + ' photos"' + (t === pos ? ' class="on"' : "") + ">" +
+            t.charAt(0).toUpperCase() + t.slice(1) + "</button>";
+        }).join("") + '</div><button class="btn" type="button" id="cmp" disabled data-tip="Show the ticked dates side by side">Compare</button>' +
+        '<span class="muted small" id="sel">0 of 3 selected</span></div></div>';
       var all = {};
       list.forEach(function (p) { all[p.id] = p; });
       Array.prototype.forEach.call(box.querySelectorAll("img.thumb"), function (img) {
@@ -592,9 +604,15 @@
           return "<figure>" + (p ? '<img data-id="' + esc(p.id) + '" alt="' + esc(pos + " " + d) + '">' : '<p class="muted">No ' + esc(pos) + " photo</p>") +
             "<figcaption>" + esc(C.fmtDate(d)) + ' <span class="muted small">· ' + esc(byDate[d].weight || "") + "</span></figcaption></figure>";
         }).join("");
-        Array.prototype.forEach.call(out.querySelectorAll("img"), function (img) { photoUrl(all[img.dataset.id]).then(function (u) { img.src = u; }); });
+        Array.prototype.forEach.call(out.querySelectorAll("img"), function (img) {
+          img.addEventListener("load", toBottom);
+          photoUrl(all[img.dataset.id]).then(function (u) { img.src = u; });
+        });
       }
-      cmp.addEventListener("click", compare);
+      function toBottom() {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      }
+      cmp.addEventListener("click", function () { compare(); toBottom(); });
       Array.prototype.forEach.call(box.querySelectorAll("#pos button"), function (b) {
         b.addEventListener("click", function () {
           pos = b.dataset.t;
@@ -619,13 +637,13 @@
     var actions = "";
     if (prog && prog.status === "pending") {
       actions = '<textarea class="big" id="note" placeholder="Optional message for MemtoFit"></textarea><div class="btnrow">' +
-        '<button class="btn alt big" type="button" id="changes"' + (progDrafts.length ? "" : " disabled") + ">Submit changes (" + progDrafts.length + ")</button>" +
-        '<button class="btn big" type="button" id="confirm"' + (prog.confirmed_at ? " disabled" : "") + ">" + (prog.confirmed_at ? "Confirmed ✓" : "Confirm plan") + "</button></div>" +
+        '<button class="btn alt big" type="button" id="changes" data-tip="Send your drafts. MemtoFit makes a new version for you to check"' + (progDrafts.length ? "" : " disabled") + ">Submit changes (" + progDrafts.length + ")</button>" +
+        '<button class="btn big" type="button" id="confirm" data-tip="Approve this plan. MemtoFit publishes it to the student"' + (prog.confirmed_at ? " disabled" : "") + ">" + (prog.confirmed_at ? "Confirmed ✓" : "Confirm plan") + "</button></div>" +
         (prog.confirmed_at ? '<p class="muted small">You confirmed this plan on ' + esc(C.fmtDate(prog.confirmed_at)) + ". MemtoFit publishes it next.</p>" : "") +
         (progDrafts.length ? '<p class="muted small">Confirming with drafts open leaves those drafts unsent.</p>' : "");
     } else if (canEdit) {
       actions = '<textarea class="big" id="note" placeholder="Optional message for MemtoFit"></textarea><div class="btnrow">' +
-        '<button class="btn alt big" type="button" id="changes"' + (progDrafts.length ? "" : " disabled") + ">Submit changes (" + progDrafts.length + ")</button></div>";
+        '<button class="btn alt big" type="button" id="changes" data-tip="Send your drafts. MemtoFit makes a new version for you to check"' + (progDrafts.length ? "" : " disabled") + ">Submit changes (" + progDrafts.length + ")</button></div>";
     } else if (S.status === "changes") {
       actions = '<p class="callout info2">Waiting for the new version. You will see it here as pending.</p>';
     } else {
@@ -655,8 +673,8 @@
     var LABEL = { draft: "Waiting for transcript", promoted: "Sent to the student", rejected: "Not sent" };
     box.innerHTML = '<h2>Voice note to ' + esc(S.name) + '</h2><div class="cols2"><div class="sumsec"><h3>New voice note</h3>' +
       '<p class="muted small">Up to 1 minute. MemtoFit adds an English transcript, then the student hears it in their program.</p>' +
-      '<div class="btnrow"><button class="btn" type="button" id="rec">● Record</button><span class="rec" id="recstate" hidden><span class="dot"></span><span id="secs">0</span>s</span>' +
-      '<label class="btn ghost" style="cursor:pointer">Upload file<input type="file" id="file" accept="audio/*" hidden></label></div>' +
+      '<div class="btnrow"><button class="btn" type="button" id="rec" data-tip="Record up to 1 minute from your microphone">● Record</button><span class="rec" id="recstate" hidden><span class="dot"></span><span id="secs">0</span>s</span>' +
+      '<label class="btn ghost" style="cursor:pointer" data-tip="Choose an audio file instead">Upload file<input type="file" id="file" accept="audio/*" hidden></label></div>' +
       '<div id="preview" style="margin-top:.8rem"></div></div>' +
       '<div class="sumsec"><h3>Earlier notes</h3>' + (S.voice.length ? '<ul class="voice-list">' + S.voice.map(function (v) {
         return "<li><b>" + esc(C.fmtDate(v.created_at)) + "</b> · " + esc(v.duration_s || "?") + "s · " + esc(LABEL[v.status] || v.status) +
@@ -669,7 +687,7 @@
     function ready(blob, mime, duration) {
       if (blob.size > 300000) { preview.innerHTML = '<p class="callout">That file is too large (max about 300 KB, 1 minute).</p>'; return; }
       var url = URL.createObjectURL(blob);
-      preview.innerHTML = '<audio controls src="' + url + '" style="width:100%"></audio><div class="btnrow"><button class="btn alt" type="button" id="send">Send for transcript</button>' +
+      preview.innerHTML = '<audio controls src="' + url + '" style="width:100%"></audio><div class="btnrow"><button class="btn alt" type="button" id="send" data-tip="MemtoFit adds an English transcript, then the student hears it">Send for transcript</button>' +
         '<span class="muted small">' + Math.round(blob.size / 1024) + " KB · " + (duration ? duration + "s" : "") + "</span></div>";
       preview.querySelector("#send").addEventListener("click", function () {
         var btn = this;

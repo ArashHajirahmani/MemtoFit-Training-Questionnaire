@@ -57,6 +57,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .tile.on .glyph { filter: grayscale(1) brightness(2.2); }
 .tile.on img { background: #fff; border-radius: 50%; padding: .3rem; }
 .tile img, .tile .glyph { width: 3.6rem; height: 3.6rem; display: block; }
+.tiles.seven .tile img { width: 2.6rem; height: 2.6rem; }
 .tile .glyph { font-size: 2.4rem; line-height: 3.6rem; }
 .tile .count { position: absolute; top: .55rem; right: .6rem; min-width: 1.6rem; padding: .1rem .45rem; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: .78rem; font-weight: 800; }
 .tile small { font-weight: 500; font-size: .78rem; opacity: .8; }
@@ -221,3 +222,27 @@ table.gal td.d { text-align: left; white-space: nowrap; }
   .cols2, .compare { grid-template-columns: 1fr; }
   .shead { grid-template-columns: 1fr; }
 }
+
+/* hover tips */
+.tipbox { position: fixed; z-index: 60; max-width: 17rem; padding: .4rem .6rem; border-radius: 8px; background: var(--ink); color: #f2f2f2; font-size: .78rem; font-weight: 500; line-height: 1.35; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.tipbox[hidden] { display: none; }
+
+/* sortable headers */
+table.list th button.sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+table.list th button.sort:hover, table.list th button.sort.on { color: var(--green); }
+table.list th button.sort:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+table.list th .arr { font-size: .7rem; opacity: .7; }
+
+/* photo compare: tools stay at the bottom of the window */
+.dock { position: sticky; bottom: 0; z-index: 20; margin: 1rem -1.25rem 0; padding: .7rem 1.25rem calc(.7rem + env(safe-area-inset-bottom, 0px)); background: rgba(247,244,238,.96); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(24,31,23,.08); backdrop-filter: blur(6px); }
+.dock .toolbar { margin: 0; }
+
+/* extras rows */
+.extras .ex { padding-left: 0; padding-right: 0; }
+.extras > header { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.day.extras > header .chip { background: #fff; color: var(--green); border-color: var(--line); }
+.extras > header span { display: block; }
+
+/* legal footer */
+.legal { padding: 1.4rem 1rem 1.6rem; text-align: center; color: var(--muted); font-size: .78rem; }
+.legal a { color: var(--muted); }

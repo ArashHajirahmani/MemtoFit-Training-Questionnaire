@@ -262,28 +262,7 @@
     }
 
     function paintBlurPreview(ctx, crop, blur) {
-      var x0 = Math.max(0, Math.floor(blur.x - blur.r));
-      var y0 = Math.max(0, Math.floor(blur.y - blur.r));
-      var x1 = Math.min(sessionEdit.cw, Math.ceil(blur.x + blur.r));
-      var y1 = Math.min(sessionEdit.ch, Math.ceil(blur.y + blur.r));
-      var tw = x1 - x0;
-      var th = y1 - y0;
-      if (tw < 2 || th < 2) return;
-      var sample = document.createElement("canvas");
-      var sw = Math.max(2, Math.round(tw / 14));
-      var sh = Math.max(2, Math.round(th / 14));
-      sample.width = sw;
-      sample.height = sh;
-      var sctx = get2d(sample);
-      sctx.imageSmoothingEnabled = true;
-      sctx.drawImage(ctx.canvas, x0, y0, tw, th, 0, 0, sw, sh);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(blur.x, blur.y, blur.r, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(sample, 0, 0, sw, sh, x0, y0, tw, th);
-      ctx.restore();
+      softenCircle(ctx, sessionEdit.cw, sessionEdit.ch, blur.x, blur.y, blur.r, Math.min(crop.w, crop.h));
     }
 
     function paint() {
@@ -535,7 +514,7 @@
       sessionEdit.blur = {
         x: sessionEdit.crop.x + sessionEdit.crop.w * 0.5,
         y: sessionEdit.crop.y + sessionEdit.crop.h * 0.18,
-        r: Math.max(28, Math.min(sessionEdit.crop.w, sessionEdit.crop.h) * 0.14)
+        r: Math.max(32, Math.min(sessionEdit.crop.w, sessionEdit.crop.h) * 0.18)
       };
       sessionEdit.tool = "crop";
       clampCrop();
@@ -631,7 +610,7 @@
       var bx = ((blur.x - crop.x) / crop.w) * outW;
       var by = ((blur.y - crop.y) / crop.h) * outH;
       var br = (blur.r / crop.w) * outW;
-      applyCircleBlur(ctx, outW, outH, bx, by, br);
+      softenCircle(ctx, outW, outH, bx, by, br, Math.min(outW, outH));
     }
 
     return canvasToBlob(out).then(function (blob) {
@@ -665,7 +644,9 @@
     });
   }
 
-  function applyCircleBlur(ctx, w, h, cx, cy, radius) {
+  /* Blur inside one circle only, at a strength tied to the circle and the photo size,
+     so a large phone photo is blurred as much as a small one. Same code for preview and upload. */
+  function softenCircle(ctx, w, h, cx, cy, radius, side) {
     var r = Math.max(8, radius);
     var x0 = Math.max(0, Math.floor(cx - r));
     var y0 = Math.max(0, Math.floor(cy - r));
@@ -674,23 +655,44 @@
     var tw = x1 - x0;
     var th = y1 - y0;
     if (tw < 2 || th < 2) return;
+    /* About 5 soft cells across the circle, and never finer than 1/40 of the photo's short side. */
+    var cell = Math.max((2 * r) / 5, (side || Math.min(w, h)) / 40, 4);
+    var sw = Math.max(2, Math.round(tw / cell));
+    var sh = Math.max(2, Math.round(th / cell));
 
-    /* Soften only inside the circle; leave every other pixel untouched. */
+    /* Halve step by step so every source pixel is averaged in (one big jump skips pixels). */
+    var src = ctx.canvas, sx = x0, sy = y0, cw = tw, ch = th;
+    while (cw / 2 >= sw * 1.5 && ch / 2 >= sh * 1.5) {
+      var half = document.createElement("canvas");
+      half.width = Math.max(sw, Math.round(cw / 2));
+      half.height = Math.max(sh, Math.round(ch / 2));
+      var hctx = get2d(half);
+      hctx.imageSmoothingEnabled = true;
+      hctx.imageSmoothingQuality = "high";
+      hctx.drawImage(src, sx, sy, cw, ch, 0, 0, half.width, half.height);
+      src = half; sx = 0; sy = 0; cw = half.width; ch = half.height;
+    }
     var sample = document.createElement("canvas");
-    var sw = Math.max(2, Math.round(tw / 10));
-    var sh = Math.max(2, Math.round(th / 10));
     sample.width = sw;
     sample.height = sh;
     var sctx = get2d(sample);
     sctx.imageSmoothingEnabled = true;
-    sctx.drawImage(ctx.canvas, x0, y0, tw, th, 0, 0, sw, sh);
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(src, sx, sy, cw, ch, 0, 0, sw, sh);
 
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.clip();
     ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(sample, 0, 0, sw, sh, x0, y0, tw, th);
+    if ("filter" in ctx) {
+      /* Second, softer pass where the browser supports canvas filters; the first pass covers the edges. */
+      ctx.filter = "blur(" + Math.round(cell * 0.5) + "px)";
+      ctx.drawImage(sample, 0, 0, sw, sh, x0, y0, tw, th);
+      ctx.filter = "none";
+    }
     ctx.restore();
   }
 

@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """Generate the public trainer pages from trainers/trainers.json.
 
-Outputs (static, no login, no database):
+Outputs (static pages; the only database call is the "Get coached by me" form):
   trainers.html             the "Our trainers" board (mobile-first, two-column tiles)
-  trainers/<slug>.html      one profile per active trainer (mobile-first)
+  trainers/<slug>.html      one profile per active trainer (mobile-first, the trainer's business card)
+  trainers/img/<slug>-card.jpg  1200x630 link preview for Telegram / WhatsApp (unless og_image is given)
 
 Usage: python3 build_trainers.py
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from pathlib import Path
+
+try:
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+except ImportError:  # pages still build; link-preview cards need Pillow
+    Image = None
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "trainers" / "trainers.json"
@@ -26,6 +33,11 @@ ICONS = {
 }
 LABELS = {"instagram": "Instagram", "facebook": "Facebook", "linkedin": "LinkedIn",
           "telegram": "Telegram", "whatsapp": "WhatsApp"}
+SOCIALS_SHOWN = ("instagram", "linkedin")
+LEAVE_TEXT = ("Your privacy comes first. We never share your personal information with trainers. "
+              "If you choose to visit their social media pages or contact them directly, you'll be leaving "
+              "MemtoFit and subject to that platform's privacy policies.")
+FONT_DIRS = ("/usr/share/fonts/truetype/noto/", "/usr/share/fonts/truetype/dejavu/")
 
 BASE_CSS = """
 :root{--green:#2C4A27;--green-deep:#20391d;--orange:#FAAF58;--cream:#F7F5EF;--paper:#FFFEFA;
@@ -39,10 +51,6 @@ a{color:inherit}
 
 PROFILE_CSS = BASE_CSS + """
 body{padding:clamp(12px,4vw,48px) clamp(10px,3vw,20px)}
-.back{display:inline-block;width:min(100%,920px);margin:0 auto 12px;color:var(--green);font-weight:700;
-font-size:.92rem;text-decoration:none}
-.wrapback{text-align:center}
-.wrapback .back{text-align:left}
 .profile{width:min(100%,920px);margin:0 auto;overflow:hidden;background:var(--paper);
 border:1px solid rgba(44,74,39,.10);border-radius:clamp(14px,3vw,22px);box-shadow:0 22px 60px rgba(32,57,29,.09)}
 .topline{height:8px;background:var(--orange)}
@@ -51,8 +59,8 @@ align-items:center;padding:clamp(22px,5vw,54px);background:var(--green);color:#f
 .hero>*{min-width:0}
 .portrait-wrap{position:relative;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:18px;
 background:rgba(255,255,255,.08)}
-.portrait{display:block;width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:center 30%;
-border-radius:12px;background:#e9e3d6}
+.portrait{display:block;width:100%;height:auto;max-height:min(72vh,560px);object-fit:cover;
+object-position:var(--focus,50% 25%);border-radius:12px;background:#e9e3d6}
 .eyebrow{margin:0 0 10px;color:var(--orange);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
@@ -77,7 +85,36 @@ padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#f
 color:var(--green);background:#fff;transition:transform .18s ease,background .18s ease,color .18s ease}
 .social-link:hover{transform:translateY(-2px);border-color:var(--green);color:#fff;background:var(--green)}
 .social-link svg{width:19px;height:19px;fill:currentColor}
+.lead{margin:0 clamp(22px,5vw,54px) clamp(22px,5vw,40px);padding:clamp(18px,4vw,28px);border:1px solid var(--line);
+border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
+.lead h2{margin:0 0 1rem;color:var(--green);font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em}
+.lead p.d{margin:.3rem 0 1rem;color:var(--muted)}
+.lead textarea{display:block;width:100%;min-height:8.5rem;padding:.8rem .9rem;border:1.5px solid #cfd3c6;border-radius:12px;
+background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical;color:var(--ink)}
+.lead textarea:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--green)}
+.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead .row{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:.8rem}
+.lead button{min-height:2.9rem;padding:0 1.4rem;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.lead button:disabled{opacity:.6;cursor:default}
+.lead .fine{margin:0;color:var(--muted);font-size:.8rem}
+.lead .fine a{color:var(--green)}
+.lead .msg{margin:.8rem 0 0;font-weight:650}
+.lead .msg.ok{color:var(--green)}
+.lead .msg.err{color:#b42318}
+dialog.leave{width:min(28rem,calc(100% - 2rem));padding:1.3rem 1.2rem;border:0;border-radius:16px;background:var(--paper);
+color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}
+dialog.leave::backdrop{background:rgba(24,31,23,.55)}
+dialog.leave h2{margin:0 0 .5rem;color:var(--green);font-size:1.15rem}
+dialog.leave p{margin:0 0 1.1rem;color:#4c5349;font-size:.95rem}
+dialog.leave .acts{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+dialog.leave button{min-height:2.7rem;padding:0 1.1rem;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
+dialog.leave .go{border:0;background:var(--green);color:#fff}
+dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:var(--green)}
+.legal{padding:16px 10px 6px;text-align:center;color:var(--muted);font-size:.78rem}
+.legal a{color:var(--muted)}
 @media (max-width:680px){
+ .lead .row{flex-direction:column-reverse;align-items:stretch}
+ .lead button{width:100%}
  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}
  .portrait-wrap{width:min(100%,240px)}
  .content{grid-template-columns:1fr}
@@ -100,12 +137,13 @@ BOARD_CSS = BASE_CSS + """
 border-radius:16px;text-decoration:none;color:var(--ink);box-shadow:0 10px 28px rgba(32,57,29,.07);
 transition:transform .15s ease,box-shadow .15s ease}
 .tile:hover,.tile:focus-visible{transform:translateY(-2px);box-shadow:0 16px 36px rgba(32,57,29,.13)}
-.tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 30%;background:#e9e3d6}
+.tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:var(--focus,50% 25%);background:#e9e3d6}
 .tile .body{padding:.65rem .75rem .85rem;border-top:4px solid var(--orange)}
 .tile h2{margin:0;font-size:1rem;line-height:1.25;color:var(--green);overflow-wrap:anywhere}
 .tile .role{margin:.15rem 0 .35rem;color:var(--muted);font-size:.74rem;font-weight:650;line-height:1.3}
 .tile .sum{margin:0;font-size:.83rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .foot{padding:1rem;text-align:center;color:var(--muted);font-size:.8rem}
+.foot a{color:var(--muted)}
 """
 
 
@@ -113,7 +151,8 @@ def esc(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def head(title: str, description: str, image: str, url: str, css: str, icon_prefix: str) -> str:
+def head(title: str, description: str, image: dict, url: str, css: str, icon_prefix: str,
+         og_type: str = "website", extra: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -122,38 +161,191 @@ def head(title: str, description: str, image: str, url: str, css: str, icon_pref
 <meta name="theme-color" content="#2C4A27">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(url)}">
 <link rel="icon" href="{icon_prefix}favicon-32.png?v=4" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{icon_prefix}apple-touch-icon.png?v=4" sizes="180x180">
-<meta property="og:type" content="profile">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="MemtoFit">
+<meta property="og:locale" content="en_CA">
 <meta property="og:url" content="{esc(url)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
-<meta property="og:image" content="{esc(image)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{esc(image['url'])}">
+<meta property="og:image:secure_url" content="{esc(image['url'])}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="{image['w']}">
+<meta property="og:image:height" content="{image['h']}">
+<meta property="og:image:alt" content="{esc(image['alt'])}">
+{extra}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{esc(image['url'])}">
 <style>{css}</style>
 </head>
 """
 
 
-def profile_page(t: dict) -> str:
+def legal(prefix: str) -> str:
+    return (f'© 2026 memtoria.com · <a href="{prefix}privacy.html">Privacy</a> · '
+            f'<a href="{prefix}terms.html">Terms</a>')
+
+
+def version(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:8] if path.exists() else "1"
+
+
+def font(bold: bool, size: int):
+    names = ("NotoSans-Bold.ttf", "DejaVuSans-Bold.ttf") if bold else ("NotoSans-Regular.ttf", "DejaVuSans.ttf")
+    for folder in FONT_DIRS:
+        for name in names:
+            if Path(folder, name).exists():
+                return ImageFont.truetype(str(Path(folder, name)), size)
+    return ImageFont.load_default()
+
+
+def wrap(draw, text: str, fnt, width: int, lines: int) -> list[str]:
+    out, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if draw.textlength(trial, font=fnt) <= width:
+            cur = trial
+            continue
+        out.append(cur)
+        cur = word
+        if len(out) == lines:
+            break
+    if len(out) < lines and cur:
+        out.append(cur)
+    if len(out) == lines and " ".join(out) != text:
+        while out[-1] and draw.textlength(out[-1] + "…", font=fnt) > width:
+            out[-1] = out[-1].rsplit(" ", 1)[0] if " " in out[-1] else out[-1][:-1]
+        out[-1] += "…"
+    return out
+
+
+def focus(t: dict) -> tuple[float, float]:
+    try:
+        x, y = (float(v.strip().rstrip("%")) / 100 for v in str(t.get("photo_focus", "50% 25%")).split()[:2])
+        return min(max(x, 0), 1), min(max(y, 0), 1)
+    except ValueError:
+        return .5, .25
+
+
+def card(t: dict) -> dict:
+    """The 1200x630 link preview: photo on the left, name / role / summary on the right."""
+    if t.get("og_image"):
+        path = ROOT / "trainers" / t["og_image"]
+        w, h = Image.open(path).size if Image and path.exists() else (1200, 630)
+        return {"path": path, "rel": t["og_image"], "w": w, "h": h}
+    rel = f"img/{t['slug']}-card.jpg"
+    path = ROOT / "trainers" / rel
+    if Image is None:
+        return {"path": ROOT / "trainers" / t["photo"], "rel": t["photo"], "w": 1200, "h": 630}
+    W, H, PW = 1200, 630, 470
+    canvas = Image.new("RGB", (W, H), (44, 74, 39))
+    photo = ImageOps.exif_transpose(Image.open(ROOT / "trainers" / t["photo"])).convert("RGB")
+    canvas.paste(ImageOps.fit(photo, (PW, H), Image.LANCZOS, centering=focus(t)), (0, 0))
+    d = ImageDraw.Draw(canvas)
+    d.rectangle([0, 0, W, 10], fill=(250, 175, 88))
+    x, width = PW + 56, W - PW - 100
+    d.text((x, 70), "MEMTOFIT · PERSONAL TRAINER", font=font(True, 22), fill=(250, 175, 88))
+    y = 118
+    for line in wrap(d, t["name"], font(True, 64), width, 2):
+        d.text((x, y), line, font=font(True, 64), fill=(255, 255, 255))
+        y += 76
+    for line in wrap(d, t.get("role", ""), font(False, 28), width, 2):
+        d.text((x, y + 6), line, font=font(False, 28), fill=(236, 226, 205))
+        y += 40
+    y += 26
+    for line in wrap(d, t.get("summary", ""), font(False, 27), width, 4):
+        d.text((x, y), line, font=font(False, 27), fill=(255, 255, 255))
+        y += 40
+    d.text((x, H - 62), f"memtofit.memtoria.com/trainers/{t['slug']}", font=font(False, 22), fill=(205, 220, 198))
+    canvas.save(path, "JPEG", quality=86, optimize=True, progressive=True)
+    return {"path": path, "rel": rel, "w": W, "h": H}
+
+
+PROFILE_JS = """
+(function () {
+  var opened = Date.now();
+  var dlg = document.getElementById("leave");
+  var target = "";
+  Array.prototype.forEach.call(document.querySelectorAll("a.social-link"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      target = a.href;
+      if (dlg && dlg.showModal) dlg.showModal();
+      else if (window.confirm(dlg ? dlg.querySelector("p").textContent : "")) window.open(target, "_blank", "noopener");
+    });
+  });
+  if (dlg) {
+    dlg.querySelector(".go").addEventListener("click", function () {
+      dlg.close();
+      window.open(target, "_blank", "noopener,noreferrer");
+    });
+    dlg.querySelector(".stay").addEventListener("click", function () { dlg.close(); });
+  }
+  var form = document.getElementById("lead");
+  if (!form) return;
+  var msg = form.querySelector(".msg");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = form.message.value.trim();
+    msg.hidden = false;
+    if (text.length < 8) { msg.className = "msg err"; msg.textContent = "Please add a way to reach you."; return; }
+    var btn = form.querySelector("button");
+    btn.disabled = true;
+    var cfg = window.MEMTOFIT || {};
+    fetch(String(cfg.url || "").replace(/\\/$/, "") + "/rest/v1/rpc/submit_coach_lead", {
+      method: "POST",
+      headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_slug: form.dataset.slug, p_message: text, p_hp: form.website.value, p_ms: Date.now() - opened })
+    }).then(function (res) {
+      if (!res.ok) throw new Error(String(res.status));
+      form.message.value = "";
+      form.message.disabled = true;
+      msg.className = "msg ok";
+      msg.textContent = "Thank you. Memtoria will contact you soon.";
+    }).catch(function () {
+      btn.disabled = false;
+      msg.className = "msg err";
+      msg.textContent = "That did not send. Please try again in a moment.";
+    });
+  });
+})();
+"""
+
+
+def profile_page(t: dict, preview: dict) -> str:
     socials = "".join(
         f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
         f'aria-label="{LABELS[name]}" title="{LABELS[name]}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>'
-        for name, url in t.get("socials", {}).items() if url and name in ICONS)
+        for name, url in t.get("socials", {}).items() if url and name in SOCIALS_SHOWN)
     education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
     first = esc(t.get("nickname") or t["name"].split()[0])
     nickname = t.get("nickname") or ""
     nick = (f' <span class="nickname">({esc(nickname)})</span>'
             if nickname and nickname.casefold() not in {t["name"].casefold(), t["name"].split()[0].casefold()} else "")
     url = f"{SITE}/trainers/{t['slug']}.html"
-    return head(f"{t['name']} — Personal Trainer · MemtoFit", t.get("summary", ""), f"{SITE}/trainers/{t['photo']}",
-                url, PROFILE_CSS, "../") + f"""<body>
-<div class="wrapback"><a class="back" href="../trainers.html">← Our trainers</a></div>
+    photo_path = ROOT / "trainers" / t["photo"]
+    pw, ph = (Image.open(photo_path).size if Image and photo_path.exists() else (310, 335))
+    parts = t["name"].split()
+    extra = (f'<meta property="profile:first_name" content="{esc(parts[0])}">\n'
+             + (f'<meta property="profile:last_name" content="{esc(" ".join(parts[1:]))}">\n' if len(parts) > 1 else ""))
+    image = {"url": f"{SITE}/trainers/{preview['rel']}?v={version(preview['path'])}", "w": preview["w"], "h": preview["h"],
+             "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
+    title = f"{t['name']} · {t.get('eyebrow', 'Personal Trainer')} · MemtoFit"
+    social_block = (f"""
+  <footer class="footer">
+    <p class="footer-note">View {first} on social media</p>
+    <nav class="socials" aria-label="Social media links">{socials}</nav>
+  </footer>""" if socials else "")
+    return head(title, t.get("summary", ""), image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
 <main class="profile">
   <div class="topline"></div>
   <header class="hero">
-    <div class="portrait-wrap"><img class="portrait" src="{esc(t['photo'])}" alt="Portrait of {esc(t['name'])}" width="310" height="335"></div>
+    <div class="portrait-wrap"><img class="portrait" src="{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
+      width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
     <div>
       <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
       <h1>{esc(t['name'])}{nick}</h1>
@@ -171,11 +363,27 @@ def profile_page(t: dict) -> str:
       <p class="bio">{esc(t.get('bio'))}</p>
     </section>
   </div>
-  <footer class="footer">
-    <p class="footer-note">Connect with {first}</p>
-    <nav class="socials" aria-label="Social media links">{socials}</nav>
-  </footer>
+  <section class="lead" aria-labelledby="lead-title">
+    <h2 id="lead-title">Get Coached by Me</h2>
+    <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
+        placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+      <div class="row">
+        <button type="submit">Send</button>
+      </div>
+      <p class="msg" role="status" hidden></p>
+    </form>
+  </section>{social_block}
 </main>
+<footer class="legal">{legal("../")}</footer>
+<dialog class="leave" id="leave" aria-labelledby="leave-title">
+  <h2 id="leave-title">Leaving MemtoFit</h2>
+  <p>{esc(LEAVE_TEXT)}</p>
+  <div class="acts"><button class="stay" type="button">Stay here</button><button class="go" type="button">Continue to Social Profile</button></div>
+</dialog>
+<script src="../config.js?v=4"></script>
+<script>{PROFILE_JS}</script>
 </body>
 </html>
 """
@@ -184,14 +392,15 @@ def profile_page(t: dict) -> str:
 def board_page(trainers: list[dict]) -> str:
     tiles = "".join(f"""
     <a class="tile" href="trainers/{esc(t['slug'])}.html">
-      <img src="trainers/{esc(t['photo'])}" alt="" loading="lazy" width="300" height="300">
+      <img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="300" height="300" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}">
       <div class="body">
         <h2>{esc(t.get('nickname') or t['name'])}</h2>
         <p class="role">{esc(t.get('role'))}</p>
         <p class="sum">{esc(t.get('summary'))}</p>
       </div>
     </a>""" for t in trainers)
-    return head("Our trainers · MemtoFit", "Meet the MemtoFit trainers.", f"{SITE}/og-image.jpg?v=2",
+    board_image = {"url": f"{SITE}/og-image.jpg?v=2", "w": 1200, "h": 630, "alt": "MemtoFit"}
+    return head("Our trainers · MemtoFit", "Meet the MemtoFit trainers.", board_image,
                 f"{SITE}/trainers.html", BOARD_CSS, "") + f"""<body>
 <header class="hero">
   <p class="brand">MemtoFit</p>
@@ -200,7 +409,7 @@ def board_page(trainers: list[dict]) -> str:
 </header>
 <main class="wrap"><div class="grid">{tiles}
 </div></main>
-<footer class="foot">© 2026 memtoria.com</footer>
+<footer class="foot">{legal("")}</footer>
 </body>
 </html>
 """
@@ -211,7 +420,7 @@ def main() -> int:
     active = sorted((t for t in data["trainers"] if t.get("active")), key=lambda t: t.get("order", 99))
     (ROOT / "trainers.html").write_text(board_page(active))
     for t in active:
-        (ROOT / "trainers" / f"{t['slug']}.html").write_text(profile_page(t))
+        (ROOT / "trainers" / f"{t['slug']}.html").write_text(profile_page(t, card(t)))
     print(f"built trainers.html + {len(active)} profile(s)")
     return 0
 
