@@ -1,5 +1,5 @@
 {
-  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title / card_tagline: the link-preview card's title (otherwise taken from role) and the line under it (default: Let's reach your goals together.); card_focus overrides photo_focus on that card. Card design: trainers/card-template.html.",
+  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title / card_tagline: the link-preview card's title (otherwise taken from role) and the line under it (default: Let's reach your goals together.); card_focus overrides photo_focus on that card. Card design: trainers/card-template.html. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
   "trainers": [
     {
       "slug": "roya",
@@ -46,7 +46,8 @@
       "order": 2,
       "active": true,
       "photo_focus": "50% 20%",
-      "card_title": "Professional Bodybuilding Coach"
+      "card_title": "Professional Bodybuilding Coach",
+      "share_description": "Experience, knowledge, and a personal approach to help you reach your fitness goals."
     },
     {
       "slug": "john",
@@ -69,7 +70,8 @@
       "order": 3,
       "active": true,
       "photo_focus": "50% 28%",
-      "card_title": "Certified Personal Trainer"
+      "card_title": "Certified Personal Trainer",
+      "share_description": "Simple, realistic coaching to help you get stronger and feel more confident."
     }
   ]
 }

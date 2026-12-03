@@ -237,6 +237,7 @@ def focus(t: dict) -> tuple[float, float]:
 
 
 CARD_TAGLINE = "Let's reach your goals together."
+SHARE_DESCRIPTION = "A personal approach to help you reach your fitness goals."
 
 
 def card_data(t: dict) -> dict:
@@ -413,13 +414,15 @@ def profile_page(t: dict, preview: dict) -> str:
              + (f'<meta property="profile:last_name" content="{esc(" ".join(parts[1:]))}">\n' if len(parts) > 1 else ""))
     image = {"url": f"{SITE}/trainers/{preview['rel']}?v={version(preview['path'])}", "w": preview["w"], "h": preview["h"],
              "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
-    title = f"{t['name']} · {t.get('eyebrow', 'Personal Trainer')} · MemtoFit"
+    # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
+    title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
+    description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
   <footer class="footer">
     <p class="footer-note">View {first} on social media</p>
     <nav class="socials" aria-label="Social media links">{socials}</nav>
   </footer>""" if socials else "")
-    return head(title, t.get("summary", ""), image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
+    return head(title, description, image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
 <main class="profile">
   <div class="topline"></div>
   <header class="hero">
