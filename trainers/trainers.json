@@ -1,5 +1,5 @@
 {
-  "_note": "Admin-edited. Roya, Nima and John are sample trainers (John has a real photo and final text). bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title / card_tagline: the link-preview card's title (otherwise taken from role) and the line under it (default: Let's reach your goals together.); card_focus overrides photo_focus on that card. Card design: trainers/card-template.html.",
+  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title / card_tagline: the link-preview card's title (otherwise taken from role) and the line under it (default: Let's reach your goals together.); card_focus overrides photo_focus on that card. Card design: trainers/card-template.html.",
   "trainers": [
     {
       "slug": "roya",
@@ -27,18 +27,17 @@
     },
     {
       "slug": "nima",
-      "name": "Nima Rahmani",
+      "name": "Nima",
       "nickname": "Nima",
       "eyebrow": "Personal Trainer",
-      "role": "Certified Personal Trainer · Hypertrophy",
-      "pill": "Sample profile · Steady, measurable progress",
-      "summary": "Builds muscle-focused programs for lifters with a few years of training who want the next step.",
+      "role": "Professional Bodybuilding Coach",
+      "pill": "15+ years of personal training · 10+ years of professional coaching",
+      "summary": "Professional bodybuilding coach with more than 15 years of personal training and over 10 years of professional coaching.",
       "education": [
-        "Sample Certified Personal Trainer",
-        "Sample Strength & Conditioning Coach",
-        "CPR / First Aid (sample)"
+        "Certified Level 3 Fitness Coach – Iran Bodybuilding Federation",
+        "Certified Bodybuilding Coach – National Olympic Academy of Iran"
       ],
-      "bio": "This is sample text for Nima's profile. Nima coaches lifters who already know the basics and want structured progress. He tracks loads closely, adjusts volume when recovery slips, and prefers fewer exercises done well. Outside the gym he is a weekend cyclist and a firm believer in sleep as the most underrated training tool.",
+      "bio": "I've been a personal trainer for more than 15 years, and for over 10 of them I've coached bodybuilding at a professional level. All that time on the gym floor has taught me how the body responds to training, and how to keep progress coming year after year, not just for a few months.\nI'm a Certified Level 3 Fitness Coach with the Iran Bodybuilding Federation and a certified bodybuilding coach through the National Olympic Academy of Iran. I bring that education and experience to every program I build, so your plan is structured, measurable and made for the physique you want to reach.",
       "photo": "img/nima.jpg",
       "socials": {
         "instagram": "https://www.instagram.com/",
@@ -46,8 +45,8 @@
       },
       "order": 2,
       "active": true,
-      "photo_focus": "50% 25%",
-      "card_title": "Certified Personal Trainer"
+      "photo_focus": "50% 20%",
+      "card_title": "Professional Bodybuilding Coach"
     },
     {
       "slug": "john",
