@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MemtoFit Trainer Preview</title>
+<!-- Link-preview card (1200×630) for a trainer profile. build_trainers.py fills TRAINER and renders it
+     with headless Chrome into trainers/img/<slug>-card.jpg. Edit the design here. -->
+<style>
+  * { box-sizing: border-box; }
+  :root { --green: #2C4A27; --orange: #FAAF58; --cream: #F7F6EF; --ink: #263D24; --muted: #667261; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--cream); }
+  body { font-family: Inter, "Noto Sans", "Aptos", "Segoe UI", Arial, sans-serif; }
+  .trainer-card { width: 1200px; height: 630px; display: grid; grid-template-columns: 44% 56%; grid-template-rows: 630px; overflow: hidden; background: var(--cream); color: var(--ink); }
+  .portrait { position: relative; overflow: hidden; background: #dce3d5; }
+  .portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 35%; }
+  .portrait::after { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: var(--orange); }
+  .content { position: relative; height: 630px; overflow: hidden; padding: 52px 56px 44px 60px; display: flex; flex-direction: column; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 13px; color: var(--green); font-size: 23px; font-weight: 800; letter-spacing: 3px; }
+  .brand-mark { width: 22px; height: 22px; border: 6px solid var(--orange); border-radius: 50%; display: inline-block; }
+  .eyebrow { margin-top: 62px; color: var(--muted); font-size: 23px; font-weight: 750; letter-spacing: 3px; text-transform: uppercase; }
+  h1 { margin: 12px 0 0 -4px; color: var(--green); font-size: 96px; line-height: 1; letter-spacing: -3px; font-weight: 800; overflow-wrap: anywhere; }
+  .title { margin-top: 26px; font-size: 34px; line-height: 1.22; font-weight: 600; color: #40533c; }
+  .accent { width: 84px; height: 8px; margin-top: 30px; border-radius: 8px; background: var(--orange); flex: none; }
+  .specialties { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 32px; }
+  .specialty { border: 2px solid #d6ddcf; color: var(--green); padding: 11px 19px; border-radius: 30px; font-size: 24px; font-weight: 650; white-space: nowrap; }
+</style>
+</head>
+<body>
+<script>
+var TRAINER = /*TRAINER*/{
+  name: "John Smith",
+  role: "Personal Trainer",
+  title: "Certified Personal Trainer",
+  specialties: ["Strength Training", "Fat Loss", "Conditioning"],
+  photo: "img/john.jpg",
+  focus: "50% 35%"
+}/*END*/;
+</script>
+<main class="trainer-card" aria-label="Trainer profile preview">
+  <div class="portrait"><img id="trainer-photo" alt="Trainer portrait"></div>
+  <section class="content" id="content">
+    <div class="brand"><span class="brand-mark"></span> MEMTOFIT</div>
+    <div class="eyebrow" id="trainer-role"></div>
+    <h1 id="trainer-name"></h1>
+    <div class="title" id="trainer-title"></div>
+    <div class="accent"></div>
+    <div class="specialties" id="trainer-specialties"></div>
+  </section>
+</main>
+<script>
+  var t = TRAINER;
+  var img = document.getElementById("trainer-photo");
+  img.src = t.photo;
+  img.style.objectPosition = t.focus || "50% 35%";
+  document.getElementById("trainer-role").textContent = t.role || "Personal Trainer";
+  document.getElementById("trainer-name").textContent = t.name;
+  document.getElementById("trainer-title").textContent = t.title || "";
+  var box = document.getElementById("trainer-specialties");
+  (t.specialties || []).forEach(function (s) {
+    var el = document.createElement("span");
+    el.className = "specialty";
+    el.textContent = s;
+    box.appendChild(el);
+  });
+  /* Fit: a one-word name gets bigger, a long one shrinks; then drop pills that would overflow the card. */
+  var h1 = document.getElementById("trainer-name");
+  var content = document.getElementById("content");
+  var size = t.name.indexOf(" ") < 0 && t.name.length <= 8 ? 112 : 96;
+  h1.style.fontSize = size + "px";
+  while (size > 56 && (h1.scrollWidth > h1.clientWidth + 1 || h1.offsetHeight > size * 2.05)) {
+    size -= 4;
+    h1.style.fontSize = size + "px";
+  }
+  while (box.lastChild && content.scrollHeight > content.clientHeight) box.removeChild(box.lastChild);
+  document.title = "ready";
+</script>
+</body>
+</html>

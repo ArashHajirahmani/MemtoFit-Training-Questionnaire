@@ -14,6 +14,9 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 try:
@@ -38,6 +41,7 @@ SOCIALS_SHOWN = ("instagram", "linkedin")
 LEAVE_TEXT = ("Your privacy comes first. We never share your personal information with trainers. "
               "If you choose to visit their social media pages or contact them directly, you'll be leaving "
               "MemtoFit and subject to that platform's privacy policies.")
+CARD_TEMPLATE = ROOT / "trainers" / "card-template.html"
 FONT_DIRS = ("/usr/share/fonts/truetype/noto/", "/usr/share/fonts/truetype/dejavu/")
 
 BASE_CSS = """
@@ -232,8 +236,58 @@ def focus(t: dict) -> tuple[float, float]:
         return .5, .25
 
 
+def card_data(t: dict) -> dict:
+    """What the preview card shows. title / specialties may be set in trainers.json; otherwise they come from role
+    ("Certified Personal Trainer · Strength, Fat Loss & Conditioning")."""
+    role = str(t.get("role", ""))
+    title, _, rest = role.partition("·")
+    specialties = t.get("specialties")
+    if specialties is None:
+        specialties = [s.strip() for s in rest.replace(" & ", ", ").split(",") if s.strip()]
+    return {"name": t["name"], "role": t.get("eyebrow") or "Personal Trainer",
+            "title": t.get("card_title") or title.strip(), "specialties": specialties[:4],
+            "photo": (ROOT / "trainers" / t["photo"]).resolve().as_uri(),
+            "focus": t.get("card_focus") or t.get("photo_focus") or "50% 35%"}
+
+
+def chrome() -> str | None:
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
+
+
+def render_html_card(t: dict, out: Path) -> bool:
+    """Render trainers/card-template.html for this trainer with headless Chrome. False if that is not possible."""
+    binary = chrome()
+    if not binary or Image is None or not CARD_TEMPLATE.exists():
+        return False
+    template = CARD_TEMPLATE.read_text(encoding="utf-8")
+    start, end = template.index("/*TRAINER*/"), template.index("/*END*/")
+    data = json.dumps(card_data(t), ensure_ascii=False).replace("</", "<\\/")
+    page = template[:start] + data + template[end + len("/*END*/"):]
+    with tempfile.TemporaryDirectory() as tmp:
+        src, png = Path(tmp, "card.html"), Path(tmp, "card.png")
+        src.write_text(page, encoding="utf-8")
+        cmd = [binary, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files",
+               f"--user-data-dir={tmp}/profile", "--window-size=1200,630", "--virtual-time-budget=4000",
+               f"--screenshot={png}", src.as_uri()]
+        try:
+            subprocess.run(cmd, check=True, capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if not png.exists():
+            return False
+        shot = Image.open(png).convert("RGB")
+        if shot.size != (1200, 630):
+            shot = ImageOps.fit(shot, (1200, 630), Image.LANCZOS, centering=(0, 0))
+        shot.save(out, "JPEG", quality=88, optimize=True, progressive=True)
+    return True
+
+
 def card(t: dict) -> dict:
-    """The 1200x630 link preview: photo on the left, name / role / summary on the right."""
+    """The 1200x630 link preview. Drawn from trainers/card-template.html with headless Chrome; Pillow fallback."""
     if t.get("og_image"):
         path = ROOT / "trainers" / t["og_image"]
         w, h = Image.open(path).size if Image and path.exists() else (1200, 630)
@@ -242,6 +296,9 @@ def card(t: dict) -> dict:
     path = ROOT / "trainers" / rel
     if Image is None:
         return {"path": ROOT / "trainers" / t["photo"], "rel": t["photo"], "w": 1200, "h": 630}
+    if render_html_card(t, path):
+        return {"path": path, "rel": rel, "w": 1200, "h": 630}
+    print(f"  {t['slug']}: Chrome not available, drawing the simpler Pillow card")
     W, H, PW = 1200, 630, 470
     canvas = Image.new("RGB", (W, H), (44, 74, 39))
     photo = ImageOps.exif_transpose(Image.open(ROOT / "trainers" / t["photo"])).convert("RGB")
