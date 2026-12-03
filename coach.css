@@ -246,3 +246,9 @@ table.list th .arr { font-size: .7rem; opacity: .7; }
 /* legal footer */
 .legal { padding: 1.4rem 1rem 1.6rem; text-align: center; color: var(--muted); font-size: .78rem; }
 .legal a { color: var(--muted); }
+
+/* dashboard: profile photo link + copy URL */
+.band .me-link { display: block; border-radius: 50%; }
+.band .me-link:hover img.me, .band .me-link:focus-visible img.me { border-color: var(--orange); }
+.band .copy { border: 1.5px solid var(--green); background: #fff; color: var(--green); border-radius: 999px; padding: .25rem .85rem; font-weight: 650; font-size: .88rem; }
+.band .copy:hover { background: var(--green); color: #fff; }

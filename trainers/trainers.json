@@ -1,5 +1,5 @@
 {
-  "_note": "Admin-edited. Roya, Nima and John are SAMPLE trainers with sample text. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo).",
+  "_note": "Admin-edited. Roya, Nima and John are sample trainers (John has a real photo and final text). bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo).",
   "trainers": [
     {
       "slug": "roya",
@@ -52,15 +52,14 @@
       "name": "John Smith",
       "nickname": "John",
       "eyebrow": "Personal Trainer",
-      "role": "Certified Personal Trainer · Fat Loss & Conditioning",
-      "pill": "Sample profile · Simple plans you can keep",
-      "summary": "Coaches beginners and returning lifters through fat loss with short, repeatable sessions.",
+      "role": "Certified Personal Trainer · Strength, Fat Loss & Conditioning",
+      "pill": "Helping you build strength, confidence, and lasting habits.",
+      "summary": "Helping you build strength, confidence, and lasting habits.",
       "education": [
-        "Sample Certified Personal Trainer",
-        "Sample Nutrition Coaching Basics",
-        "CPR / First Aid (sample)"
+        "Certified Personal Trainer",
+        "Nutrition Coaching Certificate"
       ],
-      "bio": "This is sample text for John's profile. John came back to training after years away and knows how hard the first month feels. He builds plans around the time people really have, keeps every session under an hour, and checks in on sleep and steps as much as on lifts. His students like that nothing in the plan is there without a reason.",
+      "bio": "I've always believed that fitness should make your life better, not take it over.\nMy own journey taught me that getting started is often the hardest part. You don't need perfect routines, endless hours at the gym, or a complicated diet to make progress. You just need a plan that fits your lifestyle and someone to help you stay on track.\nI enjoy helping people build strength, lose weight, and feel more confident in their everyday lives. My approach is simple: understand your goals, create a realistic plan, and adjust it as you progress.\nEvery person is different, and I believe your training should reflect that. We'll work together, celebrate the small wins, and keep moving forward, one step at a time.",
       "photo": "img/john.jpg",
       "socials": {
         "instagram": "https://www.instagram.com/",
@@ -68,7 +67,7 @@
       },
       "order": 3,
       "active": true,
-      "photo_focus": "50% 25%"
+      "photo_focus": "50% 28%"
     }
   ]
 }

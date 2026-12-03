@@ -3,7 +3,8 @@
 
 Outputs (static pages; the only database call is the "Get coached by me" form):
   trainers.html             the "Our trainers" board (mobile-first, two-column tiles)
-  trainers/<slug>.html      one profile per active trainer (mobile-first, the trainer's business card)
+  t/<slug>.html             one profile per active trainer (mobile-first, the trainer's business card; short URL)
+  trainers/<slug>.html      redirect to t/<slug>.html, for links shared before the short URL
   trainers/img/<slug>-card.jpg  1200x630 link preview for Telegram / WhatsApp (unless og_image is given)
 
 Usage: python3 build_trainers.py
@@ -76,7 +77,7 @@ font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 .credentials li{position:relative;padding:13px 14px 13px 39px;border:1px solid var(--line);border-radius:11px;
 background:#fff;font-size:.94rem;font-weight:650}
 .credentials li::before{content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900}
-.bio{margin:0;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
+.bio{margin:0 0 .9em;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;
 padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#fbfaf5}
 .footer-note{margin:0;color:var(--muted);font-size:.86rem}
@@ -260,7 +261,7 @@ def card(t: dict) -> dict:
     for line in wrap(d, t.get("summary", ""), font(False, 27), width, 4):
         d.text((x, y), line, font=font(False, 27), fill=(255, 255, 255))
         y += 40
-    d.text((x, H - 62), f"memtofit.memtoria.com/trainers/{t['slug']}", font=font(False, 22), fill=(205, 220, 198))
+    d.text((x, H - 62), f"memtofit.memtoria.com/t/{t['slug']}", font=font(False, 22), fill=(205, 220, 198))
     canvas.save(path, "JPEG", quality=86, optimize=True, progressive=True)
     return {"path": path, "rel": rel, "w": W, "h": H}
 
@@ -316,6 +317,28 @@ PROFILE_JS = """
 """
 
 
+def profile_url(t: dict) -> str:
+    return f"{SITE}/t/{t['slug']}.html"
+
+
+def paragraphs(text) -> str:
+    parts = [x.strip() for x in str(text or "").replace("\r", "").split("\n") if x.strip()]
+    return "".join(f'<p class="bio">{esc(x)}</p>' for x in parts)
+
+
+def redirect_page(t: dict) -> str:
+    url = profile_url(t)
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{esc(t['name'])} · MemtoFit</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{esc(url)}">
+<meta http-equiv="refresh" content="0; url=../t/{esc(t['slug'])}.html">
+<script>location.replace("../t/{esc(t['slug'])}.html" + location.search + location.hash);</script>
+</head><body><p><a href="../t/{esc(t['slug'])}.html">{esc(t['name'])}</a></p></body></html>
+"""
+
+
 def profile_page(t: dict, preview: dict) -> str:
     socials = "".join(
         f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
@@ -326,7 +349,7 @@ def profile_page(t: dict, preview: dict) -> str:
     nickname = t.get("nickname") or ""
     nick = (f' <span class="nickname">({esc(nickname)})</span>'
             if nickname and nickname.casefold() not in {t["name"].casefold(), t["name"].split()[0].casefold()} else "")
-    url = f"{SITE}/trainers/{t['slug']}.html"
+    url = profile_url(t)
     photo_path = ROOT / "trainers" / t["photo"]
     pw, ph = (Image.open(photo_path).size if Image and photo_path.exists() else (310, 335))
     parts = t["name"].split()
@@ -344,7 +367,7 @@ def profile_page(t: dict, preview: dict) -> str:
 <main class="profile">
   <div class="topline"></div>
   <header class="hero">
-    <div class="portrait-wrap"><img class="portrait" src="{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
+    <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
       width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
     <div>
       <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
@@ -355,16 +378,16 @@ def profile_page(t: dict, preview: dict) -> str:
   </header>
   <div class="content">
     <section aria-labelledby="education-title">
-      <h2 class="section-label" id="education-title">Education</h2>
+      <h2 class="section-label" id="education-title">Education &amp; Certifications</h2>
       <ul class="credentials">{education}</ul>
     </section>
     <section aria-labelledby="bio-title">
       <h2 class="section-label" id="bio-title">Biography</h2>
-      <p class="bio">{esc(t.get('bio'))}</p>
+      {paragraphs(t.get('bio'))}
     </section>
   </div>
   <section class="lead" aria-labelledby="lead-title">
-    <h2 id="lead-title">Get Coached by Me</h2>
+    <h2 id="lead-title">Let&#39;s Train Together</h2>
     <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
       <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
       <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
@@ -391,7 +414,7 @@ def profile_page(t: dict, preview: dict) -> str:
 
 def board_page(trainers: list[dict]) -> str:
     tiles = "".join(f"""
-    <a class="tile" href="trainers/{esc(t['slug'])}.html">
+    <a class="tile" href="t/{esc(t['slug'])}.html">
       <img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="300" height="300" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}">
       <div class="body">
         <h2>{esc(t.get('nickname') or t['name'])}</h2>
@@ -401,7 +424,7 @@ def board_page(trainers: list[dict]) -> str:
     </a>""" for t in trainers)
     board_image = {"url": f"{SITE}/og-image.jpg?v=2", "w": 1200, "h": 630, "alt": "MemtoFit"}
     return head("Our trainers · MemtoFit", "Meet the MemtoFit trainers.", board_image,
-                f"{SITE}/trainers.html", BOARD_CSS, "") + f"""<body>
+                f"{SITE}/trainers", BOARD_CSS, "") + f"""<body>
 <header class="hero">
   <p class="brand">MemtoFit</p>
   <h1>Our trainers</h1>
@@ -419,8 +442,10 @@ def main() -> int:
     data = json.loads(DATA.read_text())
     active = sorted((t for t in data["trainers"] if t.get("active")), key=lambda t: t.get("order", 99))
     (ROOT / "trainers.html").write_text(board_page(active))
+    (ROOT / "t").mkdir(exist_ok=True)
     for t in active:
-        (ROOT / "trainers" / f"{t['slug']}.html").write_text(profile_page(t, card(t)))
+        (ROOT / "t" / f"{t['slug']}.html").write_text(profile_page(t, card(t)))
+        (ROOT / "trainers" / f"{t['slug']}.html").write_text(redirect_page(t))
     print(f"built trainers.html + {len(active)} profile(s)")
     return 0
 

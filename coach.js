@@ -39,11 +39,14 @@
     var counts = p.status_counts || {};
     var action = (counts.intake || 0) + (counts.pending || 0) + (counts.review || 0);
     var photo = photoBySlug[p.slug] || { src: "trainers/img/" + p.slug + ".jpg", focus: "50% 25%" };
+    var profileUrl = location.origin + "/t/" + encodeURIComponent(p.slug) + ".html";
     app.innerHTML =
       '<section class="band">' +
-        '<img class="me" src="' + esc(photo.src) + '" alt="" style="object-position:' + esc(photo.focus) + '">' +
+        '<a class="me-link" href="' + esc(profileUrl) + '" target="_blank" rel="noopener" data-tip="Open your public profile">' +
+          '<img class="me" src="' + esc(photo.src) + '" alt="Your public profile" style="object-position:' + esc(photo.focus) + '"></a>' +
         '<div><h1>Hi, ' + esc(p.display_name) + "</h1>" +
-          '<p class="sub"><a href="trainers/' + esc(p.slug) + '.html" target="_blank" rel="noopener" data-tip="Open the page students and visitors see">View my public profile ↗</a></p></div>' +
+          '<p class="sub"><button class="copy" type="button" id="copy-url" data-tip="Copy the link to share with students">Copy my profile URL</button>' +
+          ' <span class="muted small" id="copy-done" hidden>Copied ✓</span></p></div>' +
         wallet(p) +
       "</section>" +
       '<nav class="tiles" aria-label="Dashboard">' +
@@ -53,6 +56,19 @@
         tile("standards", "icon-my-standards.svg", "My standards", (p.standards.length + p.videos.length) + " saved", 0, "Rules and videos you asked to apply to all your students") +
       "</nav>" +
       '<section class="panel" id="view"></section>';
+    var copyBtn = document.getElementById("copy-url");
+    copyBtn.addEventListener("click", function () {
+      function done() {
+        var tick = document.getElementById("copy-done");
+        tick.hidden = false;
+        setTimeout(function () { tick.hidden = true; }, 2500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(profileUrl).then(done, function () { window.prompt("Copy your profile URL:", profileUrl); });
+      } else {
+        window.prompt("Copy your profile URL:", profileUrl);
+      }
+    });
     var info = app.querySelector(".info");
     if (!info) return;
     var btn = info.querySelector("button");
