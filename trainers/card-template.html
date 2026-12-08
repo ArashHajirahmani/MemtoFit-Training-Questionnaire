@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <title>MemtoFit Trainer Preview</title>
 <!-- Link-preview card (1200×630) for a trainer profile. build_trainers.py fills TRAINER and renders it
-     with headless Chrome into trainers/img/<slug>-card.jpg. Edit the design here. -->
+     with headless Chrome into trainers/img/<slug>-card.jpg. Edit the design here.
+     Photo on the left 44% with its orange line, dissolving into the cream text side instead of a hard cut. -->
 <style>
   * { box-sizing: border-box; }
   :root { --green: #2C4A27; --orange: #FAAF58; --cream: #F7F6EF; --ink: #263D24; --muted: #667261; }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--cream); }
   body { font-family: Inter, "Noto Sans", "Aptos", "Segoe UI", Arial, sans-serif; }
-  .trainer-card { width: 1200px; height: 630px; display: grid; grid-template-columns: 44% 56%; grid-template-rows: 630px; overflow: hidden; background: var(--cream); color: var(--ink); }
-  .portrait { position: relative; overflow: hidden; background: #dce3d5; }
-  .portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 35%; }
+  .trainer-card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--cream); color: var(--ink); }
+  /* Photo frame: the published 44% (528px) plus a soft edge that fades into the cream. The orange line fades with it. */
+  .portrait { position: absolute; left: 0; top: 0; width: 600px; height: 630px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 440px, rgba(0,0,0,.78) 480px, rgba(0,0,0,.45) 525px, rgba(0,0,0,.16) 565px, transparent 600px);
+            mask-image: linear-gradient(90deg, #000 0, #000 440px, rgba(0,0,0,.78) 480px, rgba(0,0,0,.45) 525px, rgba(0,0,0,.16) 565px, transparent 600px); }
+  .portrait img { position: absolute; display: block; max-width: none; }
   .portrait::after { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: var(--orange); }
-  .content { position: relative; height: 630px; overflow: hidden; padding: 56px 56px 52px 60px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-  .eyebrow { color: var(--muted); font-size: 23px; font-weight: 750; letter-spacing: 3px; text-transform: uppercase; }
-  h1 { margin: 12px 0 0 -4px; color: var(--green); font-size: 96px; line-height: 1; letter-spacing: -3px; font-weight: 800; overflow-wrap: anywhere; }
-  .title { margin-top: 24px; font-size: 34px; line-height: 1.22; font-weight: 600; color: #40533c; }
+  .content { position: absolute; left: 528px; top: 0; width: 672px; height: 630px; overflow: hidden; padding: 56px 64px 52px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-width: 0; }
+  .eyebrow { color: var(--muted); font-size: 23px; font-weight: 750; letter-spacing: 3px; text-transform: uppercase; padding-left: 3px; }
+  h1 { margin: 12px 0 0; max-width: 100%; color: var(--green); font-size: 96px; line-height: 1; letter-spacing: -3px; font-weight: 800; overflow-wrap: anywhere; }
+  .title { margin-top: 24px; font-size: 32px; line-height: 1.22; font-weight: 600; color: #40533c; }
   .accent { width: 84px; height: 8px; margin-top: 30px; border-radius: 8px; background: var(--orange); flex: none; }
-  .tagline { margin-top: 30px; font-size: 32px; line-height: 1.25; font-weight: 500; color: var(--ink); }
-  .brand { display: flex; align-items: center; gap: 13px; margin-top: 44px; color: var(--green); font-size: 23px; font-weight: 800; letter-spacing: 3px; }
+  .brand { display: flex; align-items: center; gap: 13px; margin-top: 44px; color: var(--green); font-size: 23px; font-weight: 800; letter-spacing: 3px; padding-left: 3px; }
   .brand-mark { width: 22px; height: 22px; border: 6px solid var(--orange); border-radius: 50%; display: inline-block; flex: none; }
 </style>
 </head>
@@ -30,31 +34,40 @@ var TRAINER = /*TRAINER*/{
   name: "John Smith",
   role: "Personal Trainer",
   title: "Certified Personal Trainer",
-  tagline: "Let's reach your goals together.",
   photo: "img/john.jpg",
-  focus: "50% 35%"
+  focus: "50% 28%",
+  nw: 1000, nh: 1000
 }/*END*/;
 </script>
 <main class="trainer-card" aria-label="Trainer profile preview">
-  <div class="portrait"><img id="trainer-photo" alt="Trainer portrait"></div>
+  <div class="portrait"><img id="trainer-photo" alt=""></div>
   <section class="content" id="content">
     <div class="eyebrow" id="trainer-role"></div>
     <h1 id="trainer-name"></h1>
     <div class="title" id="trainer-title"></div>
     <div class="accent"></div>
-    <div class="tagline" id="trainer-tagline"></div>
     <div class="brand"><span class="brand-mark"></span> MEMTOFIT</div>
   </section>
 </main>
 <script>
   var t = TRAINER;
+  /* Place the photo so the person (focus x) sits in the middle of the visible frame, i.e. the part before the fade
+     (centre ≈ 260px), while still covering the whole 600×630 frame. focus y keeps the head in view. */
+  var W = 600, H = 630, CX = 260;
+  var f = String(t.focus || "50% 30%").split(/\s+/).map(function (v) { return Math.min(Math.max(parseFloat(v) / 100, .05), .95); });
+  var fx = isNaN(f[0]) ? .5 : f[0], fy = isNaN(f[1]) ? .3 : f[1];
+  var nw = t.nw || 1000, nh = t.nh || 1000;
+  var sw = Math.max(W, H * nw / nh, CX / fx, (W - CX) / (1 - fx));
+  var sh = sw * nh / nw;
   var img = document.getElementById("trainer-photo");
   img.src = t.photo;
-  img.style.objectPosition = t.focus || "50% 35%";
+  img.style.width = sw + "px";
+  img.style.height = sh + "px";
+  img.style.left = Math.min(0, Math.max(W - sw, CX - fx * sw)) + "px";
+  img.style.top = ((H - sh) * fy) + "px";
   document.getElementById("trainer-role").textContent = t.role || "Personal Trainer";
   document.getElementById("trainer-name").textContent = t.name;
   document.getElementById("trainer-title").textContent = t.title || "";
-  document.getElementById("trainer-tagline").textContent = t.tagline || "";
   /* Fit: a one-word name gets bigger; a long name shrinks until it fits two lines and the column fits the card. */
   var h1 = document.getElementById("trainer-name");
   var content = document.getElementById("content");
@@ -63,10 +76,7 @@ var TRAINER = /*TRAINER*/{
     return h1.scrollWidth > h1.clientWidth + 1 || h1.offsetHeight > size * 2.05 || content.scrollHeight > content.clientHeight;
   }
   h1.style.fontSize = size + "px";
-  while (size > 52 && tooBig()) {
-    size -= 4;
-    h1.style.fontSize = size + "px";
-  }
+  while (size > 52 && tooBig()) { size -= 4; h1.style.fontSize = size + "px"; }
   document.title = "ready";
 </script>
 </body>
