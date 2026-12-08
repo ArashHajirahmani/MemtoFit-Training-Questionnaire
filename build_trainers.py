@@ -59,17 +59,25 @@ body{padding:clamp(12px,4vw,48px) clamp(10px,3vw,20px)}
 .profile{width:min(100%,920px);margin:0 auto;overflow:hidden;background:var(--paper);
 border:1px solid rgba(44,74,39,.10);border-radius:clamp(14px,3vw,22px);box-shadow:0 22px 60px rgba(32,57,29,.09)}
 .topline{height:8px;background:var(--orange)}
-.hero{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:clamp(20px,5vw,54px);
-align-items:center;padding:clamp(22px,5vw,54px);background:var(--green);color:#fff}
+/* Hero, same fading idea as the business card: on desktop the photo sits flush on the left and dissolves into the
+   green toward the text; on mobile it spans the width and dissolves at the bottom into the text below it. */
+.hero{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:stretch;min-height:440px;background:var(--green);color:#fff}
 .hero>*{min-width:0}
-.portrait-wrap{position:relative;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:18px;
-background:rgba(255,255,255,.08)}
-.portrait{display:block;width:100%;height:auto;max-height:min(72vh,560px);object-fit:cover;
-object-position:var(--focus,50% 25%);border-radius:12px;background:#e9e3d6}
+.portrait-wrap{position:relative;overflow:hidden;
+-webkit-mask-image:linear-gradient(90deg,#000 0,#000 72%,rgba(0,0,0,.78) 80%,rgba(0,0,0,.45) 88%,rgba(0,0,0,.16) 95%,transparent 100%);
+mask-image:linear-gradient(90deg,#000 0,#000 72%,rgba(0,0,0,.78) 80%,rgba(0,0,0,.45) 88%,rgba(0,0,0,.16) 95%,transparent 100%)}
+.portrait{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+object-position:var(--focus,50% 25%);background:var(--green)}
+.intro{align-self:center;padding:clamp(28px,5vw,54px) clamp(22px,5vw,54px) clamp(28px,5vw,54px) clamp(20px,3vw,32px)}
 .eyebrow{margin:0 0 10px;color:var(--orange);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
 .role{margin:16px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550}
+/* Experience highlights: the pill split on "·" into bullet chips, each with an orange dot. */
+.highlights{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.highlights li{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid rgba(250,175,88,.5);
+border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.8rem;font-weight:700;line-height:1.35}
+.highlights li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .level{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 13px;
 border:1px solid rgba(250,175,88,.42);border-radius:999px;color:#ffe0b8;font-size:.78rem;font-weight:700;max-width:100%}
 .level::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
@@ -120,12 +128,46 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 @media (max-width:680px){
  .lead .row{flex-direction:column-reverse;align-items:stretch}
  .lead button{width:100%}
- .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}
- .portrait-wrap{width:min(100%,240px)}
+ /* the desktop wrappers step aside, so mobile keeps its single stacked column */
+ .layout,.side,.main{display:contents}
+ .edu-wrap{padding-bottom:0}
+ .bio-wrap{padding-top:clamp(28px,5vw,52px)}
+ .hero{grid-template-columns:1fr;min-height:0;text-align:center}
+ .portrait-wrap{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%)}
+ /* mobile: the photo is the whole hero; name, title and bullets sit on its faded lower part */
+ .hero{position:relative}
+ .portrait{position:static;height:min(125vw,640px);object-fit:cover}   /* a 4:5 frame, so the text lands below the face */
+ .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+ .highlights{align-items:center;gap:6px;margin-top:12px}
+ .highlights li{padding:6px 11px;font-size:.76rem;text-shadow:none}
+ .role{margin-top:8px}
  .content{grid-template-columns:1fr}
  .credentials li{width:100%}
  .footer{flex-direction:column;justify-content:center;text-align:center}
  .socials{justify-content:center}
+}
+/* Desktop: left column = the photo with name, title and bullets on it (same look as mobile) and Education under it;
+   right column = Biography, then the message box. */
+@media (min-width:681px){
+ .profile{width:min(100%,1040px)}
+ .layout{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:clamp(28px,4vw,52px);align-items:start;
+  padding:clamp(22px,4vw,48px)}
+ .side{display:grid;gap:30px;align-content:start}
+ .layout .content{display:block;padding:0}
+ .hero{display:block;position:relative;min-height:0;border-radius:16px;overflow:hidden;text-align:center}
+ .portrait-wrap{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%)}
+ .portrait{position:static;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+ .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+ h1{font-size:clamp(2rem,3.4vw,2.7rem)}
+ .role{margin-top:8px}
+ .highlights{align-items:center;gap:6px;margin-top:12px}
+ .highlights li{padding:6px 11px;font-size:.76rem;text-shadow:none}
+ /* Desktop only: the message box sits beside the photo and the biography follows it. CSS order keeps the
+    markup (and so the mobile order, where .main is display:contents) unchanged. */
+ .main{display:flex;flex-direction:column;gap:30px}
+ .main .lead{order:-1;margin:0}
 }
 """
 
@@ -437,6 +479,8 @@ def profile_page(t: dict, preview: dict) -> str:
     image = {"url": f"{SITE}/trainers/{preview['rel']}?v={version(preview['path'])}", "w": preview["w"], "h": preview["h"],
              "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
     # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
+    points = [x.strip() for x in str(t.get("pill") or "").split("·") if x.strip()]
+    highlights = (f'<ul class="highlights">{"".join(f"<li>{esc(x)}</li>" for x in points)}</ul>' if points else "")
     title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
@@ -447,38 +491,46 @@ def profile_page(t: dict, preview: dict) -> str:
     return head(title, description, image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
 <main class="profile">
   <div class="topline"></div>
-  <header class="hero">
-    <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
-      width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
-    <div>
-      <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
-      <h1>{esc(t['name'])}{nick}</h1>
-      <p class="role">{esc(t.get('role'))}</p>
-      <span class="level">{esc(t.get('pill'))}</span>
-    </div>
-  </header>
-  <div class="content">
-    <section aria-labelledby="education-title">
-      <h2 class="section-label" id="education-title">Education &amp; Certifications</h2>
-      <ul class="credentials">{education}</ul>
-    </section>
-    <section aria-labelledby="bio-title">
-      <h2 class="section-label" id="bio-title">Biography</h2>
-      {paragraphs(t.get('bio'))}
-    </section>
-  </div>
-  <section class="lead" aria-labelledby="lead-title">
-    <h2 id="lead-title">Let&#39;s Train Together</h2>
-    <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
-      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-      <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
-        placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
-      <div class="row">
-        <button type="submit">Send</button>
+  <div class="layout">
+    <div class="side">
+      <header class="hero">
+        <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
+          width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
+        <div class="intro">
+          <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
+          <h1>{esc(t['name'])}{nick}</h1>
+          <p class="role">{esc(t.get('role'))}</p>
+          {highlights}
+        </div>
+      </header>
+      <div class="content edu-wrap">
+        <section aria-labelledby="education-title">
+          <h2 class="section-label" id="education-title">Education &amp; Certifications</h2>
+          <ul class="credentials">{education}</ul>
+        </section>
       </div>
-      <p class="msg" role="status" hidden></p>
-    </form>
-  </section>{social_block}
+    </div>
+    <div class="main">
+      <div class="content bio-wrap">
+        <section aria-labelledby="bio-title">
+          <h2 class="section-label" id="bio-title">Biography</h2>
+          {paragraphs(t.get('bio'))}
+        </section>
+      </div>
+      <section class="lead" aria-labelledby="lead-title">
+        <h2 id="lead-title">Let&#39;s Train Together</h2>
+        <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
+          <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
+            placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+          <div class="row">
+            <button type="submit">Send</button>
+          </div>
+          <p class="msg" role="status" hidden></p>
+        </form>
+      </section>
+    </div>
+  </div>{social_block}
 </main>
 <footer class="legal">{legal("../")}</footer>
 <dialog class="leave" id="leave" aria-labelledby="leave-title">
