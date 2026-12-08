@@ -239,10 +239,19 @@ def focus(t: dict) -> tuple[float, float]:
 SHARE_DESCRIPTION = "A personal approach to help you reach your fitness goals."
 
 
+# ---- Business card (link preview) -------------------------------------------------------------------------------
+# The approved card design lives in trainers/card-template.html (see the comment at its top). For each trainer,
+# card() → render_html_card() fills that template with card_data() and screenshots it with headless Chrome into
+# trainers/img/<slug>-card.jpg. The profile page links it as og:image with a ?v=<hash> cache-buster (version()),
+# so Telegram / WhatsApp fetch the new image when it changes. trainers.json fields used:
+#   eyebrow (default "Personal Trainer"), card_title (else role before "·"), card_focus (else photo_focus),
+#   og_image (a finished 1200x630 image that replaces the generated card).
+
+
 def card_data(t: dict) -> dict:
-    """What the preview card shows: eyebrow, name, title, MemtoFit. card_title may be set in trainers.json; otherwise it
-    comes from role ("Certified Personal Trainer · Strength, Fat Loss & Conditioning"). card_focus (or photo_focus) is
-    where the person is in the photo; the card centres that point in the visible part of the faded photo frame."""
+    """The values that replace the TRAINER sample object in card-template.html: eyebrow, name, title, the photo as a
+    file URL, focus ("x% y%": where the person is; the card centres that point in the visible part of the faded
+    photo frame) and the photo's natural size, which the template needs to compute the crop."""
     title = str(t.get("role", "")).partition("·")[0].strip()
     try:
         nw, nh = ImageOps.exif_transpose(Image.open(ROOT / "trainers" / t["photo"])).size
@@ -255,6 +264,7 @@ def card_data(t: dict) -> dict:
 
 
 def chrome() -> str | None:
+    """Path of a Chrome / Chromium binary for headless rendering, or None."""
     for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
         if shutil.which(name):
             return shutil.which(name)
@@ -262,7 +272,12 @@ def chrome() -> str | None:
 
 
 def render_html_card(t: dict, out: Path) -> bool:
-    """Render trainers/card-template.html for this trainer with headless Chrome. False if that is not possible."""
+    """Render trainers/card-template.html for this trainer with headless Chrome into out (JPEG, 1200x630).
+
+    Steps: swap the template's sample TRAINER object for card_data(t) ("</" escaped so a name cannot close the
+    script tag), write the page to a temp folder, take a 1200x630 screenshot (virtual-time-budget gives the photo
+    time to load), and save it as JPEG. Returns False when Chrome, Pillow or the template is missing or Chrome
+    fails, so card() can fall back."""
     binary = chrome()
     if not binary or Image is None or not CARD_TEMPLATE.exists():
         return False
@@ -291,7 +306,10 @@ def render_html_card(t: dict, out: Path) -> bool:
 
 
 def card(t: dict) -> dict:
-    """The 1200x630 link preview. Drawn from trainers/card-template.html with headless Chrome; Pillow fallback."""
+    """The trainer's link preview: {"path", "rel", "w", "h"} for the og:image tags.
+
+    Order: og_image from trainers.json if given; else the approved HTML card rendered with Chrome; else, only when
+    Chrome is unavailable, a plain Pillow card (an older, simpler design, kept so the build never fails)."""
     if t.get("og_image"):
         path = ROOT / "trainers" / t["og_image"]
         w, h = Image.open(path).size if Image and path.exists() else (1200, 630)
