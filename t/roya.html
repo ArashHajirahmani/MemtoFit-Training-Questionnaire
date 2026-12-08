@@ -36,83 +36,57 @@ body{margin:0;background:var(--cream);color:var(--ink);overflow-x:hidden;
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
 a{color:inherit}
 
-:root{--green-deep:#1e351c;--soft:#edf1e9;--line:#e6e9e1}
-body{background:#f7f7f2}
-.page{width:min(1120px,calc(100% - 40px));margin:0 auto}
-.site-header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--green);font-size:15px;font-weight:800;letter-spacing:.16em}
-.brand-mark{width:18px;height:18px;border:5px solid var(--orange);border-radius:50%}
-.header-link{color:var(--muted);font-size:13px;text-decoration:none}
-.header-link:hover{color:var(--green)}
-/* Hero: the whole photo, never cropped, on a blurred copy of itself; the text sits beside it on desktop. */
-.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;
-min-height:440px;border-radius:26px;background:var(--green-deep);color:#fff}
-.hero-bg{position:absolute;inset:-40px;z-index:0;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;
-filter:blur(26px) brightness(.62) saturate(1.05)}
-.hero::after{content:"";position:absolute;inset:0;z-index:1;
-background:linear-gradient(90deg,rgba(13,24,14,.88) 0%,rgba(13,24,14,.6) 45%,rgba(13,24,14,.12) 100%)}
-.hero-photo{position:relative;z-index:2;grid-column:2;grid-row:1;display:block;width:auto;height:min(540px,48vw);
-max-width:min(560px,52vw);object-fit:contain;object-position:bottom right;
--webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
-.hero-content{position:relative;z-index:4;grid-column:1;grid-row:1;align-self:end;
-padding:40px 24px 64px clamp(28px,6vw,70px);min-width:0}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;color:#f8d4a7;font-size:11px;font-weight:800;
-letter-spacing:.16em;text-transform:uppercase}
-.eyebrow::before{content:"";width:22px;height:2px;background:var(--orange)}
-h1{margin:0 0 12px;font-size:clamp(46px,7vw,76px);line-height:.98;letter-spacing:-.06em;font-weight:800;overflow-wrap:anywhere}
+body{padding:clamp(12px,4vw,48px) clamp(10px,3vw,20px)}
+.profile{width:min(100%,920px);margin:0 auto;overflow:hidden;background:var(--paper);
+border:1px solid rgba(44,74,39,.10);border-radius:clamp(14px,3vw,22px);box-shadow:0 22px 60px rgba(32,57,29,.09)}
+.topline{height:8px;background:var(--orange)}
+.hero{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:clamp(20px,5vw,54px);
+align-items:center;padding:clamp(22px,5vw,54px);background:var(--green);color:#fff}
+.hero>*{min-width:0}
+.portrait-wrap{position:relative;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:18px;
+background:rgba(255,255,255,.08)}
+.portrait{display:block;width:100%;height:auto;max-height:min(72vh,560px);object-fit:cover;
+object-position:var(--focus,50% 25%);border-radius:12px;background:#e9e3d6}
+.eyebrow{margin:0 0 10px;color:var(--orange);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
-.hero-role{margin:0 0 8px;font-size:clamp(17px,2.2vw,22px);font-weight:650;line-height:1.3}
-.hero-sub{margin:0;max-width:34rem;color:rgba(255,255,255,.84);font-size:15px}
-.hero-tag{display:inline-flex;margin-top:20px;padding:9px 13px;border:1px solid rgba(255,255,255,.36);border-radius:999px;
-background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;line-height:1.35}
-/* Experience highlights */
-.stats{position:relative;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:-28px 34px 0}
-.stat{display:flex;align-items:center;gap:16px;min-height:122px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;
-background:#fff;box-shadow:0 12px 28px rgba(28,43,24,.06)}
-.ico{display:grid;place-items:center;flex:none;color:var(--green);background:var(--soft)}
-.ico svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.stat .ico{width:54px;height:54px;border-radius:16px}
-.stat .ico svg{width:29px;height:29px}
-.stat-number{color:var(--green);font-size:30px;font-weight:850;line-height:1;letter-spacing:-.05em}
-.stat-label{margin-top:7px;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.35}
-/* Biography + credentials */
-.content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:24px;align-items:start;margin:56px 34px 0}
-.content.flush{margin-top:28px}
-.section{padding:28px;border:1px solid var(--line);border-radius:20px;background:#fff}
-.section h2{margin:0 0 18px;color:var(--green);font-size:21px;letter-spacing:-.03em}
-.bio{margin:0 0 14px;color:#50584e;font-size:15px;line-height:1.75}
-.bio:last-child{margin-bottom:0}
-.credentials{display:grid;margin:0;padding:0;list-style:none}
-.credentials li{display:flex;gap:13px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
-.credentials li:first-child{padding-top:0;border-top:0}
-.credentials li:last-child{padding-bottom:0}
-.credentials .ico{width:36px;height:36px;border-radius:11px}
-.credentials .ico svg{width:19px;height:19px}
-.credentials strong{display:block;font-size:14px;line-height:1.4}
-.credentials span.by{display:block;margin-top:3px;color:var(--muted);font-size:12.5px;line-height:1.45}
-/* Let's Train Together */
-.lead{margin:24px 34px 0;padding:30px 34px;border-radius:22px;background:var(--green);color:#fff}
-.lead h2{margin:0 0 16px;font-size:24px;letter-spacing:-.03em}
-.lead textarea{display:block;width:100%;min-height:7.5rem;padding:.8rem .9rem;border:0;border-radius:12px;background:#fff;
-color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
-.lead textarea:focus{outline:3px solid var(--orange);outline-offset:1px}
-.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.lead .row{display:flex;justify-content:flex-end;margin-top:12px}
-.lead button{min-height:2.9rem;padding:0 1.5rem;border:0;border-radius:12px;background:var(--orange);color:var(--green-deep);
-font:inherit;font-weight:800;cursor:pointer}
-.lead button:disabled{opacity:.6;cursor:default}
-.lead .msg{margin:.8rem 0 0;font-weight:650}
-.lead .msg.ok{color:#d9efc9}
-.lead .msg.err{color:#ffd0c8}
-/* Social links */
-.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 34px 0;padding:18px 22px;
-border:1px solid var(--line);border-radius:18px;background:#fff}
-.footer-note{margin:0;color:var(--muted);font-size:.9rem}
+.role{margin:16px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550}
+.level{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 13px;
+border:1px solid rgba(250,175,88,.42);border-radius:999px;color:#ffe0b8;font-size:.78rem;font-weight:700;max-width:100%}
+.level::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(28px,5vw,52px);padding:clamp(22px,5vw,54px)}
+.section-label{display:flex;align-items:center;gap:12px;margin:0 0 20px;color:var(--green);font-size:.76rem;
+font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.credentials{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.credentials li{position:relative;padding:13px 14px 13px 39px;border:1px solid var(--line);border-radius:11px;
+background:#fff;font-size:.94rem;font-weight:650}
+.credentials li::before{content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900}
+.bio{margin:0 0 .9em;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;
+padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#fbfaf5}
+.footer-note{margin:0;color:var(--muted);font-size:.86rem}
 .socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .social-link{display:grid;width:42px;height:42px;place-items:center;border:1px solid #dfe3d8;border-radius:50%;
 color:var(--green);background:#fff;transition:transform .18s ease,background .18s ease,color .18s ease}
 .social-link:hover{transform:translateY(-2px);border-color:var(--green);color:#fff;background:var(--green)}
 .social-link svg{width:19px;height:19px;fill:currentColor}
+.lead{margin:0 clamp(22px,5vw,54px) clamp(22px,5vw,40px);padding:clamp(18px,4vw,28px);border:1px solid var(--line);
+border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
+.lead h2{margin:0 0 1rem;color:var(--green);font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em}
+.lead p.d{margin:.3rem 0 1rem;color:var(--muted)}
+.lead textarea{display:block;width:100%;min-height:8.5rem;padding:.8rem .9rem;border:1.5px solid #cfd3c6;border-radius:12px;
+background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical;color:var(--ink)}
+.lead textarea:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--green)}
+.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead .row{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:.8rem}
+.lead button{min-height:2.9rem;padding:0 1.4rem;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.lead button:disabled{opacity:.6;cursor:default}
+.lead .fine{margin:0;color:var(--muted);font-size:.8rem}
+.lead .fine a{color:var(--green)}
+.lead .msg{margin:.8rem 0 0;font-weight:650}
+.lead .msg.ok{color:var(--green)}
+.lead .msg.err{color:#b42318}
 dialog.leave{width:min(28rem,calc(100% - 2rem));padding:1.3rem 1.2rem;border:0;border-radius:16px;background:var(--paper);
 color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}
 dialog.leave::backdrop{background:rgba(24,31,23,.55)}
@@ -122,87 +96,61 @@ dialog.leave .acts{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wra
 dialog.leave button{min-height:2.7rem;padding:0 1.1rem;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
 dialog.leave .go{border:0;background:var(--green);color:#fff}
 dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:var(--green)}
-.legal{padding:26px 10px 30px;text-align:center;color:var(--muted);font-size:.78rem}
+.legal{padding:16px 10px 6px;text-align:center;color:var(--muted);font-size:.78rem}
 .legal a{color:var(--muted)}
-@media (min-width:761px) and (max-width:950px){.stats,.content,.lead,.footer{margin-left:12px;margin-right:12px}}
-@media (max-width:760px){
- .page{width:min(100% - 24px,600px)}
- .site-header{height:62px}
- /* Mobile: the whole photo across the width, text over a fade at its foot */
- .hero{display:block;min-height:0;border-radius:21px}
- /* the text overlaps only the foot of the photo, then continues below it, so a face is never covered */
- .hero::after{display:none}
- .hero-photo{width:100%;height:auto;max-width:none;max-height:none;object-position:center;-webkit-mask-image:none;mask-image:none}
- .hero-content{margin-top:-96px;padding:64px 20px 40px 22px;
-  background:linear-gradient(180deg,rgba(13,24,14,0) 0,rgba(13,24,14,.82) 72px,rgba(13,24,14,.9) 100%)}
- .eyebrow{margin-bottom:10px}
- h1{font-size:clamp(40px,12vw,56px);margin-bottom:8px}
- .hero-role{font-size:17px}
- .hero-sub{font-size:14px}
- .hero-tag{margin-top:12px}
- .stats{grid-template-columns:1fr;gap:9px;margin:-18px 10px 0}
- .stat{min-height:84px;padding:14px 17px;border-radius:15px;gap:15px}
- .stat .ico{width:48px;height:48px;border-radius:14px}
- .stat-number{font-size:26px}
- .stat-label{margin-top:4px}
- .content{grid-template-columns:1fr;gap:13px;margin:30px 10px 0}
- .content.flush{margin-top:16px}
- .section{padding:23px 21px;border-radius:17px}
- .lead{margin:14px 10px 0;padding:24px 20px;border-radius:18px}
+@media (max-width:680px){
+ .lead .row{flex-direction:column-reverse;align-items:stretch}
  .lead button{width:100%}
- .footer{flex-direction:column;justify-content:center;text-align:center;margin:14px 10px 0}
+ .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}
+ .portrait-wrap{width:min(100%,240px)}
+ .content{grid-template-columns:1fr}
+ .credentials li{width:100%}
+ .footer{flex-direction:column;justify-content:center;text-align:center}
  .socials{justify-content:center}
 }
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="site-header">
-    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>MEMTOFIT</span>
-    <a class="header-link" href="#lead-title">Connect with Roya&nbsp; &#8595;</a>
-  </header>
-  <main>
-    <section class="hero" aria-label="Roya&#39;s profile">
-      <img class="hero-bg" src="../trainers/img/roya.jpg?v=b104e5d3" alt="" aria-hidden="true">
-      <img class="hero-photo" src="../trainers/img/roya.jpg?v=b104e5d3" alt="Portrait of Roya Karimi" width="800" height="1000">
-      <div class="hero-content">
-        <p class="eyebrow">Personal Trainer</p>
-        <h1>Roya Karimi</h1>
-        <p class="hero-role">Certified Personal Trainer · Strength &amp; Mobility</p>
-        <p class="hero-sub">A personal approach to help you reach your fitness goals.</p>
-        <span class="hero-tag">Sample profile · Strength that lasts</span>
-      </div>
-    </section>
-    
-    <div class="content flush">
-      <section class="section" aria-labelledby="bio-title">
-        <h2 id="bio-title">About Roya</h2>
-        <p class="bio">This is sample text for Roya&#x27;s profile. Roya started training after a desk job left her with back stiffness, and she has spent the years since helping people like her feel strong again. She keeps programs simple, explains every change, and cares most about consistency over perfection. Her students usually say the same thing: they finally know what to do when they walk into the gym.</p>
-      </section>
-      <aside class="section" aria-labelledby="education-title">
-        <h2 id="education-title">Education &amp; Certifications</h2>
-        <ul class="credentials"><li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 14.5 8l5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 3Z"/></svg></span><div><strong>Sample Certified Personal Trainer</strong></div></li><li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><div><strong>Sample Mobility &amp; Corrective Exercise</strong></div></li><li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11v5c3 2.5 7 2.5 10 0v-5M21 9v6"/></svg></span><div><strong>CPR / First Aid (sample)</strong></div></li></ul>
-      </aside>
+<main class="profile">
+  <div class="topline"></div>
+  <header class="hero">
+    <div class="portrait-wrap"><img class="portrait" src="../trainers/img/roya.jpg?v=b104e5d3" alt="Portrait of Roya Karimi"
+      width="800" height="1000" style="--focus:50% 25%"></div>
+    <div>
+      <p class="eyebrow">Personal Trainer</p>
+      <h1>Roya Karimi</h1>
+      <p class="role">Certified Personal Trainer · Strength &amp; Mobility</p>
+      <span class="level">Sample profile · Strength that lasts</span>
     </div>
-    <section class="lead" aria-labelledby="lead-title">
-      <h2 id="lead-title">Let&#39;s Train Together</h2>
-      <form id="lead" data-slug="roya" novalidate>
-        <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
-          placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
-        <div class="row">
-          <button type="submit">Send</button>
-        </div>
-        <p class="msg" role="status" hidden></p>
-      </form>
+  </header>
+  <div class="content">
+    <section aria-labelledby="education-title">
+      <h2 class="section-label" id="education-title">Education &amp; Certifications</h2>
+      <ul class="credentials"><li>Sample Certified Personal Trainer</li><li>Sample Mobility &amp; Corrective Exercise</li><li>CPR / First Aid (sample)</li></ul>
     </section>
+    <section aria-labelledby="bio-title">
+      <h2 class="section-label" id="bio-title">Biography</h2>
+      <p class="bio">This is sample text for Roya&#x27;s profile. Roya started training after a desk job left her with back stiffness, and she has spent the years since helping people like her feel strong again. She keeps programs simple, explains every change, and cares most about consistency over perfection. Her students usually say the same thing: they finally know what to do when they walk into the gym.</p>
+    </section>
+  </div>
+  <section class="lead" aria-labelledby="lead-title">
+    <h2 id="lead-title">Let&#39;s Train Together</h2>
+    <form id="lead" data-slug="roya" novalidate>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
+        placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+      <div class="row">
+        <button type="submit">Send</button>
+      </div>
+      <p class="msg" role="status" hidden></p>
+    </form>
+  </section>
   <footer class="footer">
     <p class="footer-note">View Roya on social media</p>
     <nav class="socials" aria-label="Social media links"><a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zm5.1-2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></a><a class="social-link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM3.4 9h3.6v12H3.4V9zm5.8 0h3.4v1.6h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21H17v-6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21H9.2V9z"/></svg></a></nav>
   </footer>
-  </main>
-  <footer class="legal">© 2026 memtoria.com · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></footer>
-</div>
+</main>
+<footer class="legal">© 2026 memtoria.com · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></footer>
 <dialog class="leave" id="leave" aria-labelledby="leave-title">
   <h2 id="leave-title">Leaving MemtoFit</h2>
   <p>Your privacy comes first. We never share your personal information with trainers. If you choose to visit their social media pages or contact them directly, you&#x27;ll be leaving MemtoFit and subject to that platform&#x27;s privacy policies.</p>

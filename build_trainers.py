@@ -14,7 +14,6 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import re
 import shutil
 import subprocess
 import tempfile
@@ -56,83 +55,57 @@ a{color:inherit}
 """
 
 PROFILE_CSS = BASE_CSS + """
-:root{--green-deep:#1e351c;--soft:#edf1e9;--line:#e6e9e1}
-body{background:#f7f7f2}
-.page{width:min(1120px,calc(100% - 40px));margin:0 auto}
-.site-header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--green);font-size:15px;font-weight:800;letter-spacing:.16em}
-.brand-mark{width:18px;height:18px;border:5px solid var(--orange);border-radius:50%}
-.header-link{color:var(--muted);font-size:13px;text-decoration:none}
-.header-link:hover{color:var(--green)}
-/* Hero: the whole photo, never cropped, on a blurred copy of itself; the text sits beside it on desktop. */
-.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;
-min-height:440px;border-radius:26px;background:var(--green-deep);color:#fff}
-.hero-bg{position:absolute;inset:-40px;z-index:0;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;
-filter:blur(26px) brightness(.62) saturate(1.05)}
-.hero::after{content:"";position:absolute;inset:0;z-index:1;
-background:linear-gradient(90deg,rgba(13,24,14,.88) 0%,rgba(13,24,14,.6) 45%,rgba(13,24,14,.12) 100%)}
-.hero-photo{position:relative;z-index:2;grid-column:2;grid-row:1;display:block;width:auto;height:min(540px,48vw);
-max-width:min(560px,52vw);object-fit:contain;object-position:bottom right;
--webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
-.hero-content{position:relative;z-index:4;grid-column:1;grid-row:1;align-self:end;
-padding:40px 24px 64px clamp(28px,6vw,70px);min-width:0}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;color:#f8d4a7;font-size:11px;font-weight:800;
-letter-spacing:.16em;text-transform:uppercase}
-.eyebrow::before{content:"";width:22px;height:2px;background:var(--orange)}
-h1{margin:0 0 12px;font-size:clamp(46px,7vw,76px);line-height:.98;letter-spacing:-.06em;font-weight:800;overflow-wrap:anywhere}
+body{padding:clamp(12px,4vw,48px) clamp(10px,3vw,20px)}
+.profile{width:min(100%,920px);margin:0 auto;overflow:hidden;background:var(--paper);
+border:1px solid rgba(44,74,39,.10);border-radius:clamp(14px,3vw,22px);box-shadow:0 22px 60px rgba(32,57,29,.09)}
+.topline{height:8px;background:var(--orange)}
+.hero{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:clamp(20px,5vw,54px);
+align-items:center;padding:clamp(22px,5vw,54px);background:var(--green);color:#fff}
+.hero>*{min-width:0}
+.portrait-wrap{position:relative;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:18px;
+background:rgba(255,255,255,.08)}
+.portrait{display:block;width:100%;height:auto;max-height:min(72vh,560px);object-fit:cover;
+object-position:var(--focus,50% 25%);border-radius:12px;background:#e9e3d6}
+.eyebrow{margin:0 0 10px;color:var(--orange);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
-.hero-role{margin:0 0 8px;font-size:clamp(17px,2.2vw,22px);font-weight:650;line-height:1.3}
-.hero-sub{margin:0;max-width:34rem;color:rgba(255,255,255,.84);font-size:15px}
-.hero-tag{display:inline-flex;margin-top:20px;padding:9px 13px;border:1px solid rgba(255,255,255,.36);border-radius:999px;
-background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;line-height:1.35}
-/* Experience highlights */
-.stats{position:relative;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:-28px 34px 0}
-.stat{display:flex;align-items:center;gap:16px;min-height:122px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;
-background:#fff;box-shadow:0 12px 28px rgba(28,43,24,.06)}
-.ico{display:grid;place-items:center;flex:none;color:var(--green);background:var(--soft)}
-.ico svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.stat .ico{width:54px;height:54px;border-radius:16px}
-.stat .ico svg{width:29px;height:29px}
-.stat-number{color:var(--green);font-size:30px;font-weight:850;line-height:1;letter-spacing:-.05em}
-.stat-label{margin-top:7px;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.35}
-/* Biography + credentials */
-.content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:24px;align-items:start;margin:56px 34px 0}
-.content.flush{margin-top:28px}
-.section{padding:28px;border:1px solid var(--line);border-radius:20px;background:#fff}
-.section h2{margin:0 0 18px;color:var(--green);font-size:21px;letter-spacing:-.03em}
-.bio{margin:0 0 14px;color:#50584e;font-size:15px;line-height:1.75}
-.bio:last-child{margin-bottom:0}
-.credentials{display:grid;margin:0;padding:0;list-style:none}
-.credentials li{display:flex;gap:13px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
-.credentials li:first-child{padding-top:0;border-top:0}
-.credentials li:last-child{padding-bottom:0}
-.credentials .ico{width:36px;height:36px;border-radius:11px}
-.credentials .ico svg{width:19px;height:19px}
-.credentials strong{display:block;font-size:14px;line-height:1.4}
-.credentials span.by{display:block;margin-top:3px;color:var(--muted);font-size:12.5px;line-height:1.45}
-/* Let's Train Together */
-.lead{margin:24px 34px 0;padding:30px 34px;border-radius:22px;background:var(--green);color:#fff}
-.lead h2{margin:0 0 16px;font-size:24px;letter-spacing:-.03em}
-.lead textarea{display:block;width:100%;min-height:7.5rem;padding:.8rem .9rem;border:0;border-radius:12px;background:#fff;
-color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
-.lead textarea:focus{outline:3px solid var(--orange);outline-offset:1px}
-.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.lead .row{display:flex;justify-content:flex-end;margin-top:12px}
-.lead button{min-height:2.9rem;padding:0 1.5rem;border:0;border-radius:12px;background:var(--orange);color:var(--green-deep);
-font:inherit;font-weight:800;cursor:pointer}
-.lead button:disabled{opacity:.6;cursor:default}
-.lead .msg{margin:.8rem 0 0;font-weight:650}
-.lead .msg.ok{color:#d9efc9}
-.lead .msg.err{color:#ffd0c8}
-/* Social links */
-.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 34px 0;padding:18px 22px;
-border:1px solid var(--line);border-radius:18px;background:#fff}
-.footer-note{margin:0;color:var(--muted);font-size:.9rem}
+.role{margin:16px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550}
+.level{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 13px;
+border:1px solid rgba(250,175,88,.42);border-radius:999px;color:#ffe0b8;font-size:.78rem;font-weight:700;max-width:100%}
+.level::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(28px,5vw,52px);padding:clamp(22px,5vw,54px)}
+.section-label{display:flex;align-items:center;gap:12px;margin:0 0 20px;color:var(--green);font-size:.76rem;
+font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.credentials{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.credentials li{position:relative;padding:13px 14px 13px 39px;border:1px solid var(--line);border-radius:11px;
+background:#fff;font-size:.94rem;font-weight:650}
+.credentials li::before{content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900}
+.bio{margin:0 0 .9em;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;
+padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#fbfaf5}
+.footer-note{margin:0;color:var(--muted);font-size:.86rem}
 .socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .social-link{display:grid;width:42px;height:42px;place-items:center;border:1px solid #dfe3d8;border-radius:50%;
 color:var(--green);background:#fff;transition:transform .18s ease,background .18s ease,color .18s ease}
 .social-link:hover{transform:translateY(-2px);border-color:var(--green);color:#fff;background:var(--green)}
 .social-link svg{width:19px;height:19px;fill:currentColor}
+.lead{margin:0 clamp(22px,5vw,54px) clamp(22px,5vw,40px);padding:clamp(18px,4vw,28px);border:1px solid var(--line);
+border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
+.lead h2{margin:0 0 1rem;color:var(--green);font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em}
+.lead p.d{margin:.3rem 0 1rem;color:var(--muted)}
+.lead textarea{display:block;width:100%;min-height:8.5rem;padding:.8rem .9rem;border:1.5px solid #cfd3c6;border-radius:12px;
+background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical;color:var(--ink)}
+.lead textarea:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--green)}
+.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead .row{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:.8rem}
+.lead button{min-height:2.9rem;padding:0 1.4rem;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.lead button:disabled{opacity:.6;cursor:default}
+.lead .fine{margin:0;color:var(--muted);font-size:.8rem}
+.lead .fine a{color:var(--green)}
+.lead .msg{margin:.8rem 0 0;font-weight:650}
+.lead .msg.ok{color:var(--green)}
+.lead .msg.err{color:#b42318}
 dialog.leave{width:min(28rem,calc(100% - 2rem));padding:1.3rem 1.2rem;border:0;border-radius:16px;background:var(--paper);
 color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}
 dialog.leave::backdrop{background:rgba(24,31,23,.55)}
@@ -142,35 +115,16 @@ dialog.leave .acts{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wra
 dialog.leave button{min-height:2.7rem;padding:0 1.1rem;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
 dialog.leave .go{border:0;background:var(--green);color:#fff}
 dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:var(--green)}
-.legal{padding:26px 10px 30px;text-align:center;color:var(--muted);font-size:.78rem}
+.legal{padding:16px 10px 6px;text-align:center;color:var(--muted);font-size:.78rem}
 .legal a{color:var(--muted)}
-@media (min-width:761px) and (max-width:950px){.stats,.content,.lead,.footer{margin-left:12px;margin-right:12px}}
-@media (max-width:760px){
- .page{width:min(100% - 24px,600px)}
- .site-header{height:62px}
- /* Mobile: the whole photo across the width, text over a fade at its foot */
- .hero{display:block;min-height:0;border-radius:21px}
- /* the text overlaps only the foot of the photo, then continues below it, so a face is never covered */
- .hero::after{display:none}
- .hero-photo{width:100%;height:auto;max-width:none;max-height:none;object-position:center;-webkit-mask-image:none;mask-image:none}
- .hero-content{margin-top:-96px;padding:64px 20px 40px 22px;
-  background:linear-gradient(180deg,rgba(13,24,14,0) 0,rgba(13,24,14,.82) 72px,rgba(13,24,14,.9) 100%)}
- .eyebrow{margin-bottom:10px}
- h1{font-size:clamp(40px,12vw,56px);margin-bottom:8px}
- .hero-role{font-size:17px}
- .hero-sub{font-size:14px}
- .hero-tag{margin-top:12px}
- .stats{grid-template-columns:1fr;gap:9px;margin:-18px 10px 0}
- .stat{min-height:84px;padding:14px 17px;border-radius:15px;gap:15px}
- .stat .ico{width:48px;height:48px;border-radius:14px}
- .stat-number{font-size:26px}
- .stat-label{margin-top:4px}
- .content{grid-template-columns:1fr;gap:13px;margin:30px 10px 0}
- .content.flush{margin-top:16px}
- .section{padding:23px 21px;border-radius:17px}
- .lead{margin:14px 10px 0;padding:24px 20px;border-radius:18px}
+@media (max-width:680px){
+ .lead .row{flex-direction:column-reverse;align-items:stretch}
  .lead button{width:100%}
- .footer{flex-direction:column;justify-content:center;text-align:center;margin:14px 10px 0}
+ .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}
+ .portrait-wrap{width:min(100%,240px)}
+ .content{grid-template-columns:1fr}
+ .credentials li{width:100%}
+ .footer{flex-direction:column;justify-content:center;text-align:center}
  .socials{justify-content:center}
 }
 """
@@ -446,117 +400,69 @@ def redirect_page(t: dict) -> str:
 """
 
 
-STAT_ICONS = ('<path d="M6 5v14M3.5 8v8M18 5v14m2.5-11v8M6 12h12"/>',
-              '<path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
-              '<path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/><path d="M16 7h3v3"/>')
-CRED_ICONS = ('<path d="M12 3 14.5 8l5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 3Z"/>',
-              '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
-              '<path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11v5c3 2.5 7 2.5 10 0v-5M21 9v6"/>')
-
-
-def svg(path: str) -> str:
-    return f'<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">{path}</svg></span>'
-
-
-def stats_of(t: dict) -> list[dict]:
-    """Experience highlights: "stats" in trainers.json, or pill parts like "15+ years of personal training"."""
-    if t.get("stats"):
-        return list(t["stats"])
-    out = []
-    for part in (x.strip() for x in str(t.get("pill") or "").split("·")):
-        m = re.match(r"^(\d+\+?)\s+(years?\b.*)$", part, re.I)
-        if not m:
-            return []
-        out.append({"value": m.group(1), "label": m.group(2)[0].upper() + m.group(2)[1:]})
-    return out
-
-
-def credential(item: str, i: int) -> str:
-    name, _, by = str(item).partition(" – ")
-    if not by:
-        name, _, by = str(item).partition(" - ")
-    return (f'<li>{svg(CRED_ICONS[i % len(CRED_ICONS)])}<div><strong>{esc(name.strip())}</strong>'
-            + (f'<span class="by">{esc(by.strip())}</span>' if by.strip() else "") + "</div></li>")
-
-
 def profile_page(t: dict, preview: dict) -> str:
     socials = "".join(
         f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
         f'aria-label="{LABELS[name]}" title="{LABELS[name]}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>'
         for name, url in t.get("socials", {}).items() if url and name in SOCIALS_SHOWN)
-    education = "".join(credential(item, i) for i, item in enumerate(t.get("education", [])))
+    education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
     first = esc(t.get("nickname") or t["name"].split()[0])
     nickname = t.get("nickname") or ""
     nick = (f' <span class="nickname">({esc(nickname)})</span>'
             if nickname and nickname.casefold() not in {t["name"].casefold(), t["name"].split()[0].casefold()} else "")
     url = profile_url(t)
     photo_path = ROOT / "trainers" / t["photo"]
-    pw, ph = (Image.open(photo_path).size if Image and photo_path.exists() else (900, 1200))
-    photo = f"../trainers/{esc(t['photo'])}?v={version(photo_path)}"
+    pw, ph = (Image.open(photo_path).size if Image and photo_path.exists() else (310, 335))
     parts = t["name"].split()
     extra = (f'<meta property="profile:first_name" content="{esc(parts[0])}">\n'
              + (f'<meta property="profile:last_name" content="{esc(" ".join(parts[1:]))}">\n' if len(parts) > 1 else ""))
     image = {"url": f"{SITE}/trainers/{preview['rel']}?v={version(preview['path'])}", "w": preview["w"], "h": preview["h"],
              "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
     # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
-    title = t.get("share_title") or f"Get to Know {first}"
+    title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
-    stats = stats_of(t)
-    stat_html = "".join(
-        f'<article class="stat">{svg(STAT_ICONS[i % len(STAT_ICONS)])}<div><div class="stat-number">{esc(x["value"])}</div>'
-        f'<div class="stat-label">{esc(x["label"])}</div></div></article>' for i, x in enumerate(stats))
-    stats_block = f'<section class="stats" aria-label="{first}&#39;s experience">{stat_html}</section>' if stats else ""
-    tag = "" if stats or not t.get("pill") else f'<span class="hero-tag">{esc(t["pill"])}</span>'
-    sub = f'<p class="hero-sub">{esc(description)}</p>'
     social_block = (f"""
   <footer class="footer">
     <p class="footer-note">View {first} on social media</p>
     <nav class="socials" aria-label="Social media links">{socials}</nav>
   </footer>""" if socials else "")
     return head(title, description, image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
-<div class="page">
-  <header class="site-header">
-    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>MEMTOFIT</span>
-    <a class="header-link" href="#lead-title">Connect with {first}&nbsp; &#8595;</a>
-  </header>
-  <main>
-    <section class="hero" aria-label="{first}&#39;s profile">
-      <img class="hero-bg" src="{photo}" alt="" aria-hidden="true">
-      <img class="hero-photo" src="{photo}" alt="Portrait of {esc(t['name'])}" width="{pw}" height="{ph}">
-      <div class="hero-content">
-        <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
-        <h1>{esc(t['name'])}{nick}</h1>
-        <p class="hero-role">{esc(t.get('role'))}</p>
-        {sub}
-        {tag}
-      </div>
-    </section>
-    {stats_block}
-    <div class="content{'' if stats else ' flush'}">
-      <section class="section" aria-labelledby="bio-title">
-        <h2 id="bio-title">About {first}</h2>
-        {paragraphs(t.get('bio'))}
-      </section>
-      <aside class="section" aria-labelledby="education-title">
-        <h2 id="education-title">Education &amp; Certifications</h2>
-        <ul class="credentials">{education}</ul>
-      </aside>
+<main class="profile">
+  <div class="topline"></div>
+  <header class="hero">
+    <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
+      width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
+    <div>
+      <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
+      <h1>{esc(t['name'])}{nick}</h1>
+      <p class="role">{esc(t.get('role'))}</p>
+      <span class="level">{esc(t.get('pill'))}</span>
     </div>
-    <section class="lead" aria-labelledby="lead-title">
-      <h2 id="lead-title">Let&#39;s Train Together</h2>
-      <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
-        <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
-          placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
-        <div class="row">
-          <button type="submit">Send</button>
-        </div>
-        <p class="msg" role="status" hidden></p>
-      </form>
-    </section>{social_block}
-  </main>
-  <footer class="legal">{legal("../")}</footer>
-</div>
+  </header>
+  <div class="content">
+    <section aria-labelledby="education-title">
+      <h2 class="section-label" id="education-title">Education &amp; Certifications</h2>
+      <ul class="credentials">{education}</ul>
+    </section>
+    <section aria-labelledby="bio-title">
+      <h2 class="section-label" id="bio-title">Biography</h2>
+      {paragraphs(t.get('bio'))}
+    </section>
+  </div>
+  <section class="lead" aria-labelledby="lead-title">
+    <h2 id="lead-title">Let&#39;s Train Together</h2>
+    <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
+        placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+      <div class="row">
+        <button type="submit">Send</button>
+      </div>
+      <p class="msg" role="status" hidden></p>
+    </form>
+  </section>{social_block}
+</main>
+<footer class="legal">{legal("../")}</footer>
 <dialog class="leave" id="leave" aria-labelledby="leave-title">
   <h2 id="leave-title">Leaving MemtoFit</h2>
   <p>{esc(LEAVE_TEXT)}</p>
