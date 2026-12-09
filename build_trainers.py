@@ -321,7 +321,7 @@ def highlight(text: str) -> str:
     u = re.match(r"((?:years?|yrs?|months?)(?:\s+of)?)\s+(.+)$", rest, re.I)
     small, key = (u.group(1), u.group(2)) if u else ("", rest)
     small_html = f"<small>{esc(small)}</small> " if small else ""
-    return (f'<li class="stat"><span class="num">{esc(num)}<i>{esc(plus)}</i></span>'
+    return (f'<li class="stat"><span class="num">{esc(num)}{"<i>+</i>" if plus else ""}</span>'
             f'<span class="lbl">{small_html}<strong>{esc(key)}</strong></span></li>')
 
 
@@ -507,6 +507,9 @@ def redirect_page(t: dict) -> str:
 
 
 def profile_page(t: dict, preview: dict) -> str:
+    """One public profile, t/<slug>.html. Every active trainer in trainers.json gets the same approved layout:
+    photo hero (profile_focus / profile_zoom) with the name, role and highlights (pill → stats or chips, see
+    highlight()) on it; education under the photo; message box and biography beside it on desktop."""
     socials = "".join(
         f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
         f'aria-label="{LABELS[name]}" title="{LABELS[name]}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>'
