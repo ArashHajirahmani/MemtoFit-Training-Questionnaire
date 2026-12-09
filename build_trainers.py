@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -170,6 +171,24 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
  .main{display:flex;flex-direction:column;gap:30px}
  .main .lead{order:-1;margin:0}
 }
+/* Name on the photo: the largest text on the hero (approved 2026-12-08, option C size 2). */
+.intro h1{font-size:2.9rem;line-height:1.02}
+@media (min-width:681px){.intro h1{font-size:3.4rem}}
+/* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
+   ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
+   in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
+   a number stay chips (the list then has no has-stats class). */
+.highlights li.stat::before{display:none}
+.highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
+.highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
+  border:0;border-radius:0;background:none;color:#fff}
+.highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
+.stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.stat .num i{font-style:normal;color:var(--orange)}
+.stat .lbl{display:flex;flex-direction:column;line-height:1.2;text-shadow:none}
+.stat .lbl small{color:var(--orange);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.stat .lbl strong{color:#fff;font-size:.78rem;font-weight:700}
 """
 
 BOARD_CSS = BASE_CSS + """
@@ -290,6 +309,20 @@ SHARE_DESCRIPTION = "A personal approach to help you reach your fitness goals."
 #   eyebrow (default "Personal Trainer"), card_title (else role before "·"), card_focus (else photo_focus),
 #   card_zoom (default 1: zoom in beyond the smallest crop that frames the person),
 #   og_image (a finished 1200x630 image that replaces the generated card).
+
+
+def highlight(text: str) -> str:
+    """One profile highlight. "15+ years of personal training" becomes a stat badge (number, "years of", key words);
+    anything that does not start with a number stays a plain chip."""
+    m = re.match(r"(\d+)(\+?)\s+(.*)$", text)
+    if not m:
+        return f'<li class="chip">{esc(text)}</li>'
+    num, plus, rest = m.groups()
+    u = re.match(r"((?:years?|yrs?|months?)(?:\s+of)?)\s+(.+)$", rest, re.I)
+    small, key = (u.group(1), u.group(2)) if u else ("", rest)
+    small_html = f"<small>{esc(small)}</small> " if small else ""
+    return (f'<li class="stat"><span class="num">{esc(num)}<i>{esc(plus)}</i></span>'
+            f'<span class="lbl">{small_html}<strong>{esc(key)}</strong></span></li>')
 
 
 def portrait_style(t: dict) -> str:
@@ -493,7 +526,9 @@ def profile_page(t: dict, preview: dict) -> str:
              "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
     # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
     points = [x.strip() for x in str(t.get("pill") or "").split("·") if x.strip()]
-    highlights = (f'<ul class="highlights">{"".join(f"<li>{esc(x)}</li>" for x in points)}</ul>' if points else "")
+    items = [highlight(x) for x in points]
+    variant = " has-stats" if any('class="stat"' in x for x in items) else ""
+    highlights = f'<ul class="highlights{variant}">{"".join(items)}</ul>' if items else ""
     title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
@@ -510,7 +545,6 @@ def profile_page(t: dict, preview: dict) -> str:
         <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
           width="{pw}" height="{ph}" style="{portrait_style(t)}"></div>
         <div class="intro">
-          <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
           <h1>{esc(t['name'])}{nick}</h1>
           <p class="role">{esc(t.get('role'))}</p>
           {highlights}
