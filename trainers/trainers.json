@@ -1,5 +1,5 @@
 {
-  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card; the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
+  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
   "trainers": [
     {
       "slug": "roya",
@@ -48,7 +48,10 @@
       "photo_focus": "50% 20%",
       "card_title": "Professional Bodybuilding Coach",
       "share_description": "Experience, knowledge, and a personal approach to help you reach your fitness goals.",
-      "card_focus": "55% 10%"
+      "card_focus": "53.7% 17.2%",
+      "card_zoom": 1,
+      "profile_focus": "78.4% 26.7%",
+      "profile_zoom": 1.16
     },
     {
       "slug": "john",

@@ -40,7 +40,7 @@
 <body>
 <script>
 /* Sample data for previewing this file. build_trainers.py replaces everything between the TRAINER and END markers:
-   name, role (eyebrow), title, photo (file URL), focus ("x% y%": where the person is in the photo),
+   name, role (eyebrow), title, photo (file URL), focus ("x% y%": where the person is in the photo), zoom,
    nw / nh (the photo's natural size in pixels). */
 var TRAINER = /*TRAINER*/{
   name: "John Smith",
@@ -48,6 +48,7 @@ var TRAINER = /*TRAINER*/{
   title: "Certified Personal Trainer",
   photo: "img/john.jpg",
   focus: "50% 28%",
+  zoom: 1,
   nw: 1000, nh: 1000
 }/*END*/;
 </script>
@@ -67,12 +68,12 @@ var TRAINER = /*TRAINER*/{
      fade, centred at about 260px — while the photo still covers the whole 600×630 frame (no gaps).
      The scaled width sw is the smallest that satisfies all four: cover the frame width, cover the frame height,
      and leave enough photo on each side of the person to centre them at CX. focus y then keeps the head in view
-     when the photo is taller than the frame. */
+     when the photo is taller than the frame. zoom (card_zoom, ≥ 1) enlarges that smallest crop. */
   var W = 600, H = 630, CX = 260;
   var f = String(t.focus || "50% 30%").split(/\s+/).map(function (v) { return Math.min(Math.max(parseFloat(v) / 100, .05), .95); });
   var fx = isNaN(f[0]) ? .5 : f[0], fy = isNaN(f[1]) ? .3 : f[1];
   var nw = t.nw || 1000, nh = t.nh || 1000;
-  var sw = Math.max(W, H * nw / nh, CX / fx, (W - CX) / (1 - fx));
+  var sw = Math.max(W, H * nw / nh, CX / fx, (W - CX) / (1 - fx)) * Math.max(1, t.zoom || 1);   /* card_zoom zooms in */
   var sh = sw * nh / nw;
   var img = document.getElementById("trainer-photo");
   img.src = t.photo;

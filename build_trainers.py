@@ -67,7 +67,8 @@ border:1px solid rgba(44,74,39,.10);border-radius:clamp(14px,3vw,22px);box-shado
 -webkit-mask-image:linear-gradient(90deg,#000 0,#000 72%,rgba(0,0,0,.78) 80%,rgba(0,0,0,.45) 88%,rgba(0,0,0,.16) 95%,transparent 100%);
 mask-image:linear-gradient(90deg,#000 0,#000 72%,rgba(0,0,0,.78) 80%,rgba(0,0,0,.45) 88%,rgba(0,0,0,.16) 95%,transparent 100%)}
 .portrait{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
-object-position:var(--focus,50% 25%);background:var(--green)}
+object-position:var(--focus,50% 25%);background:var(--green);
+transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}   /* profile_zoom: zoom in around the focus point */
 .intro{align-self:center;padding:clamp(28px,5vw,54px) clamp(22px,5vw,54px) clamp(28px,5vw,54px) clamp(20px,3vw,32px)}
 .eyebrow{margin:0 0 10px;color:var(--orange);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
@@ -287,7 +288,18 @@ SHARE_DESCRIPTION = "A personal approach to help you reach your fitness goals."
 # trainers/img/<slug>-card.jpg. The profile page links it as og:image with a ?v=<hash> cache-buster (version()),
 # so Telegram / WhatsApp fetch the new image when it changes. trainers.json fields used:
 #   eyebrow (default "Personal Trainer"), card_title (else role before "·"), card_focus (else photo_focus),
+#   card_zoom (default 1: zoom in beyond the smallest crop that frames the person),
 #   og_image (a finished 1200x630 image that replaces the generated card).
+
+
+def portrait_style(t: dict) -> str:
+    """Inline style of the profile photo: --focus (profile_focus, else photo_focus) is the object-position, and
+    --zoom (profile_zoom, default 1) scales the photo around that point. Values come from trainers/photo-adjuster.html
+    in the engine repo; only the profile page reads them (the card and the board tile keep their own settings)."""
+    style = f"--focus:{t.get('profile_focus') or t.get('photo_focus', '50% 25%')}"
+    if t.get("profile_zoom") and float(t["profile_zoom"]) != 1:
+        style += f";--zoom:{float(t['profile_zoom']):g}"
+    return esc(style)
 
 
 def card_data(t: dict) -> dict:
@@ -302,7 +314,8 @@ def card_data(t: dict) -> dict:
     return {"name": t["name"], "role": t.get("eyebrow") or "Personal Trainer",
             "title": t.get("card_title") or title,
             "photo": (ROOT / "trainers" / t["photo"]).resolve().as_uri(),
-            "focus": t.get("card_focus") or t.get("photo_focus") or "50% 30%", "nw": nw, "nh": nh}
+            "focus": t.get("card_focus") or t.get("photo_focus") or "50% 30%",
+            "zoom": float(t.get("card_zoom") or 1), "nw": nw, "nh": nh}
 
 
 def chrome() -> str | None:
@@ -495,7 +508,7 @@ def profile_page(t: dict, preview: dict) -> str:
     <div class="side">
       <header class="hero">
         <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
-          width="{pw}" height="{ph}" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}"></div>
+          width="{pw}" height="{ph}" style="{portrait_style(t)}"></div>
         <div class="intro">
           <p class="eyebrow">{esc(t.get('eyebrow', 'Personal Trainer'))}</p>
           <h1>{esc(t['name'])}{nick}</h1>
