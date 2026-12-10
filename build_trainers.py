@@ -176,6 +176,9 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 /* Name on the photo: the largest text on the hero (approved 2026-12-08, option C size 2). */
 .intro h1{font-size:2.9rem;line-height:1.02}
 @media (min-width:681px){.intro h1{font-size:3.4rem}}
+/* A long full name ("Roya Mahmoudi") stays on one line, so the photo keeps the face clear; still the largest text. */
+.intro h1.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
+@media (min-width:681px){.intro h1.long{font-size:min(3.4rem,calc(300px / var(--chars) * 1.75))}}
 /* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
    ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
    in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
@@ -184,6 +187,7 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 .highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
 .highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
   border:0;border-radius:0;background:none;color:#fff}
+.highlights.chips-after{margin-top:12px}
 .highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
 .stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
   color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
@@ -313,9 +317,67 @@ SHARE_DESCRIPTION = "A personal approach to help you reach your fitness goals."
 #   og_image (a finished 1200x630 image that replaces the generated card).
 
 
+# ---- Trainer photos: no metadata -----------------------------------------------------------------------------------
+# Every trainer photo and generated card is published without metadata (camera EXIF, GPS, editing history, comments,
+# C2PA / content-credential records). Photos are JPEGs named img/<slug>.jpg. clean_jpeg() removes every APP1–APP15
+# and COM segment from a JPEG without re-encoding; a photo whose EXIF rotates it or that carries a colour profile is
+# re-encoded once instead (rotated upright, converted to sRGB) so it still looks the same without that metadata.
+META_MARKERS = set(range(0xE1, 0xF0)) | {0xFE}
+
+
+def jpeg_segments(data: bytes):
+    """(marker, start, end) of each header segment up to the image data (SOS)."""
+    i, out = 2, []
+    while i + 4 <= len(data) and data[i] == 0xFF:
+        marker = data[i + 1]
+        if marker == 0xFF:  # fill byte
+            i += 1
+            continue
+        length = int.from_bytes(data[i + 2:i + 4], "big")
+        out.append((marker, i, i + 2 + length))
+        if marker == 0xDA:
+            break
+        i += 2 + length
+    return out
+
+
+def clean_jpeg(path: Path) -> bool:
+    """Strip metadata from one JPEG in place. Returns True when the file changed."""
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise SystemExit(f"{path}: trainer photos must be JPEG (convert it and name it img/<slug>.jpg)")
+    segs = jpeg_segments(data)
+    if not any(m in META_MARKERS for m, _, _ in segs):
+        return False
+    rotated = Image and Image.open(path).getexif().get(0x0112, 1) not in (0, 1)
+    profiled = Image and "icc_profile" in Image.open(path).info
+    if rotated or profiled:
+        im = ImageOps.exif_transpose(Image.open(path))
+        if profiled:
+            try:
+                from io import BytesIO
+                from PIL import ImageCms
+                im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(BytesIO(im.info["icc_profile"])),
+                                               ImageCms.createProfile("sRGB"), outputMode="RGB")
+            except Exception:
+                im = im.convert("RGB")
+        fresh = Image.new("RGB", im.size)
+        fresh.paste(im.convert("RGB"))
+        fresh.save(path, "JPEG", quality=90, optimize=True, progressive=True)
+    else:
+        keep = [data[a:e] for m, a, e in segs if m not in META_MARKERS]
+        path.write_bytes(data[:2] + b"".join(keep[:-1]) + data[segs[-1][1]:])
+    print(f"  {path.name}: metadata removed")
+    return True
+
+
 def highlight(text: str) -> str:
-    """One profile highlight. "15+ years of personal training" becomes a stat badge (number, "years of", key words);
-    anything that does not start with a number stays a plain chip."""
+    """One profile highlight. "15+ years of personal training" becomes a stat badge (number, "years of", key words),
+    and so does a degree ("PhD student in Exercise Physiology"); anything else stays a plain chip."""
+    d = re.match(r"(PhD|MSc|MD)\s+((?:student|candidate)\s+in|in)\s+(.+)$", text, re.I)
+    if d:  # a degree ("PhD student in Exercise Physiology") is a stat too: PhD, "student in", key words
+        return (f'<li class="stat"><span class="num">{esc(d.group(1))}</span>'
+                f'<span class="lbl"><small>{esc(d.group(2))}</small> <strong>{esc(d.group(3))}</strong></span></li>')
     m = re.match(r"(\d+)(\+?)\s+(.*)$", text)
     if not m:
         return f'<li class="chip">{esc(text)}</li>'
@@ -521,6 +583,7 @@ def profile_page(t: dict, preview: dict) -> str:
                          f'aria-label="{esc(label)}" title="{esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>')
     socials = "".join(links)
     education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
+    name_fit = f' class="long" style="--chars:{len(t["name"])}"' if " " in t["name"] and len(t["name"]) > 10 else ""
     first = esc(t.get("nickname") or t["name"].split()[0])
     nickname = t.get("nickname") or ""
     nick = (f' <span class="nickname">({esc(nickname)})</span>'
@@ -536,8 +599,11 @@ def profile_page(t: dict, preview: dict) -> str:
     # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
     points = [x.strip() for x in str(t.get("pill") or "").split("·") if x.strip()]
     items = [highlight(x) for x in points]
-    variant = " has-stats" if any('class="stat"' in x for x in items) else ""
-    highlights = f'<ul class="highlights{variant}">{"".join(items)}</ul>' if items else ""
+    stats = [x for x in items if 'class="stat"' in x]
+    chips = [x for x in items if 'class="stat"' not in x]
+    # Stats sit side by side in one row; chips (if any) follow in their own list, so the two never squeeze together.
+    highlights = ((f'<ul class="highlights has-stats">{"".join(stats)}</ul>' if stats else "")
+                  + (f'<ul class="highlights{" chips-after" if stats else ""}">{"".join(chips)}</ul>' if chips else ""))
     title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
@@ -554,7 +620,7 @@ def profile_page(t: dict, preview: dict) -> str:
         <div class="portrait-wrap"><img class="portrait" src="../trainers/{esc(t['photo'])}?v={version(photo_path)}" alt="Portrait of {esc(t['name'])}"
           width="{pw}" height="{ph}" style="{portrait_style(t)}"></div>
         <div class="intro">
-          <h1>{esc(t['name'])}{nick}</h1>
+          <h1{name_fit}>{esc(t['name'])}{nick}</h1>
           <p class="role">{esc(t.get('role'))}</p>
           {highlights}
         </div>
@@ -633,7 +699,11 @@ def main() -> int:
     (ROOT / "trainers.html").write_text(board_page(active))
     (ROOT / "t").mkdir(exist_ok=True)
     for t in active:
-        (ROOT / "t" / f"{t['slug']}.html").write_text(profile_page(t, card(t)))
+        clean_jpeg(ROOT / "trainers" / t["photo"])
+        preview = card(t)
+        if preview["path"].suffix.lower() in (".jpg", ".jpeg"):
+            clean_jpeg(preview["path"])
+        (ROOT / "t" / f"{t['slug']}.html").write_text(profile_page(t, preview))
         (ROOT / "trainers" / f"{t['slug']}.html").write_text(redirect_page(t))
     print(f"built trainers.html + {len(active)} profile(s)")
     return 0

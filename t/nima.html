@@ -153,6 +153,9 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 /* Name on the photo: the largest text on the hero (approved 2026-12-08, option C size 2). */
 .intro h1{font-size:2.9rem;line-height:1.02}
 @media (min-width:681px){.intro h1{font-size:3.4rem}}
+/* A long full name ("Roya Mahmoudi") stays on one line, so the photo keeps the face clear; still the largest text. */
+.intro h1.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
+@media (min-width:681px){.intro h1.long{font-size:min(3.4rem,calc(300px / var(--chars) * 1.75))}}
 /* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
    ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
    in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
@@ -161,6 +164,7 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 .highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
 .highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
   border:0;border-radius:0;background:none;color:#fff}
+.highlights.chips-after{margin-top:12px}
 .highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
 .stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
   color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}

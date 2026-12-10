@@ -1,29 +1,37 @@
 {
-  "_note": "Admin-edited. Roya is a sample profile. John (sample trainer) and Nima have real photos and final text. bio: one paragraph per line. pill: profile highlights separated by ' · '; one that starts with a number ('15+ years of personal training') shows on the photo as a stat (big number, 'YEARS OF', bold key words), any other as a chip. eyebrow: shown on the preview card only (default 'Personal Trainer'), not on the profile photo. Run: python3 build_trainers.py. photo: any reasonable ratio (JPEG). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. socials: {network: url}; networks shown: instagram, linkedin, shop (shop icon, e.g. a business page); a value can also be {\"url\", \"label\"} to set the hover/screen-reader name. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
+  "_note": "Admin-edited. John is a sample trainer; Roya and Nima have real photos and final text. bio: one paragraph per line. pill: profile highlights separated by ' · '; one that starts with a number ('15+ years of personal training') or a degree ('PhD student in Exercise Physiology') shows on the photo as a stat (big number or degree, small words, bold key words), any other as a chip; keep it to about 3 so the face stays clear. eyebrow: shown on the preview card only (default 'Personal Trainer'), not on the profile photo. Run: python3 build_trainers.py. photo: any reasonable ratio, JPEG named img/<slug>.jpg; the build strips all metadata (EXIF, GPS, comments, content credentials) from photos and cards. Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. socials: {network: url}; networks shown: instagram, linkedin, shop (shop icon, e.g. a business page); a value can also be {\"url\", \"label\"} to set the hover/screen-reader name. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
   "trainers": [
     {
       "slug": "roya",
-      "name": "Roya Karimi",
+      "name": "Roya Mahmoudi",
       "nickname": "Roya",
-      "eyebrow": "Personal Trainer",
-      "role": "Certified Personal Trainer · Strength & Mobility",
-      "pill": "Sample profile · Strength that lasts",
-      "summary": "Helps busy beginners build strength safely, with a focus on posture, glutes and shoulders.",
+      "eyebrow": "Exercise Coach",
+      "role": "Certified Fitness & Strength Coach",
+      "pill": "7 years of coaching experience · PhD student in Exercise Physiology · TRX, Kettlebell & CrossFit certified",
+      "summary": "Combining scientific knowledge, professional coaching, and artificial intelligence to create safer, smarter, and individualized training programs.",
       "education": [
-        "Sample Certified Personal Trainer",
-        "Sample Mobility & Corrective Exercise",
-        "CPR / First Aid (sample)"
+        "PhD student in Exercise Physiology",
+        "Certified Bodybuilding Coach",
+        "TRX Training Certification",
+        "Kettlebell Training Certification",
+        "CrossFit Training Certification",
+        "Fitness Coaching Certification",
+        "Physical Fitness Coaching Certification"
       ],
-      "bio": "This is sample text for Roya's profile. Roya started training after a desk job left her with back stiffness, and she has spent the years since helping people like her feel strong again. She keeps programs simple, explains every change, and cares most about consistency over perfection. Her students usually say the same thing: they finally know what to do when they walk into the gym.",
+      "bio": "Your body has a story. Let's make it stronger.\nI see fitness as a journey of discovery — understanding your body, recognizing your potential, and turning small efforts into meaningful changes.\nMy passion for exercise science and seven years of coaching experience have taught me that real progress begins when we stop treating everyone the same. Every body responds differently to exercise, and every individual deserves an approach that reflects their own needs, abilities, and goals.\nAs a PhD candidate in Exercise Physiology, I bring science into the heart of coaching. I believe that effective training should be more than a collection of exercises; every movement, every training session, and every adjustment should have a purpose.\nIn a world where artificial intelligence is transforming fitness, I believe technology can open new doors — but scientific judgment, professional experience, and human connection make the difference. I evaluate and refine AI-generated training programs, provide individualized guidance, and stay connected with clients through virtual coaching and continuous feedback.\nWhether your goal is to become stronger, improve your fitness, or simply feel better in your own body, I want to help you find a path that is realistic, effective, and sustainable.\nBecause your progress deserves more than a program. It deserves attention, knowledge, and a coach who cares.",
       "photo": "img/roya.jpg",
       "socials": {
-        "instagram": "https://www.instagram.com/",
-        "linkedin": "https://www.linkedin.com/"
+        "instagram": "https://www.instagram.com/r.mahmoudi779"
       },
       "order": 1,
       "active": true,
-      "photo_focus": "50% 25%",
-      "card_title": "Certified Personal Trainer"
+      "photo_focus": "51% 28%",
+      "card_title": "Certified Fitness & Strength Coach",
+      "share_description": "Combining scientific knowledge, professional coaching, and artificial intelligence to create safer, smarter, and individualized training programs.",
+      "card_focus": "51% 28%",
+      "card_zoom": 1,
+      "profile_focus": "51% 30%",
+      "profile_zoom": 1
     },
     {
       "slug": "nima",
@@ -41,7 +49,10 @@
       "photo": "img/nima.jpg",
       "socials": {
         "instagram": "https://www.instagram.com/nima.mkh",
-        "shop": {"url": "https://www.instagram.com/drmomeniii", "label": "Pharmacy Instagram"}
+        "shop": {
+          "url": "https://www.instagram.com/drmomeniii",
+          "label": "Pharmacy Instagram"
+        }
       },
       "order": 2,
       "active": true,
