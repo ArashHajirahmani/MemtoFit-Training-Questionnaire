@@ -57,6 +57,24 @@ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Sego
 a{color:inherit}
 """
 
+STAT_CSS = """/* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
+   ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
+   in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
+   a number stay chips (the list then has no has-stats class). */
+.highlights li.stat::before{display:none}
+.highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
+.highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
+  border:0;border-radius:0;background:none;color:#fff}
+.highlights.chips-after{margin-top:12px}
+.highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
+.stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.stat .num i{font-style:normal;color:var(--orange)}
+.stat .lbl{display:flex;flex-direction:column;line-height:1.2;text-shadow:none}
+.stat .lbl small{color:var(--orange);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.stat .lbl strong{color:#fff;font-size:.78rem;font-weight:700}
+"""
+
 PROFILE_CSS = BASE_CSS + """
 body{padding:clamp(12px,4vw,48px) clamp(10px,3vw,20px)}
 .profile{width:min(100%,920px);margin:0 auto;overflow:hidden;background:var(--paper);
@@ -179,23 +197,8 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 /* A long full name (a space and more than 10 letters) stays on one line, so the photo keeps the face clear; still the largest text. */
 .intro h1.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
 @media (min-width:681px){.intro h1.long{font-size:min(3.4rem,calc(300px / var(--chars) * 1.75))}}
-/* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
-   ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
-   in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
-   a number stay chips (the list then has no has-stats class). */
-.highlights li.stat::before{display:none}
-.highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
-.highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
-  border:0;border-radius:0;background:none;color:#fff}
-.highlights.chips-after{margin-top:12px}
-.highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
-.stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
-  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.stat .num i{font-style:normal;color:var(--orange)}
-.stat .lbl{display:flex;flex-direction:column;line-height:1.2;text-shadow:none}
-.stat .lbl small{color:var(--orange);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.stat .lbl strong{color:#fff;font-size:.78rem;font-weight:700}
-"""
+""" + STAT_CSS
+
 
 BOARD_CSS = BASE_CSS + """
 .hero{background:var(--green);color:#F2F2F2;padding:1.35rem 1.1rem 1.5rem;text-align:center}
@@ -203,21 +206,31 @@ BOARD_CSS = BASE_CSS + """
 .hero h1{margin:.6rem 0 .3rem;font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:-.02em}
 .hero p.sub{margin:0 auto;max-width:28rem;opacity:.88;font-size:.95rem}
 .wrap{max-width:64rem;margin:0 auto;padding:1.1rem .8rem 2rem}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-@media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}}
-@media (min-width:1080px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--paper);border:1px solid rgba(44,74,39,.12);
-border-radius:16px;text-decoration:none;color:var(--ink);box-shadow:0 10px 28px rgba(32,57,29,.07);
-transition:transform .15s ease,box-shadow .15s ease}
-.tile:hover,.tile:focus-visible{transform:translateY(-2px);box-shadow:0 16px 36px rgba(32,57,29,.13)}
-.tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:var(--focus,50% 25%);background:#e9e3d6}
-.tile .body{padding:.65rem .75rem .85rem;border-top:4px solid var(--orange)}
-.tile h2{margin:0;font-size:1rem;line-height:1.25;color:var(--green);overflow-wrap:anywhere}
-.tile .role{margin:.15rem 0 .35rem;color:var(--muted);font-size:.74rem;font-weight:650;line-height:1.3}
-.tile .sum{margin:0;font-size:.83rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Trainer tiles: each one is the trainer's profile photo card (same photo, focus and zoom, the name, role and
+   highlights on its faded lower part). One per row on phones, side by side at about the profile's size on desktop. */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:400px;margin:0 auto}
+@media (min-width:681px){.grid{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;gap:1.4rem;max-width:none}}
+@media (min-width:1100px){.wrap{max-width:72rem}.grid{grid-template-columns:repeat(3,340px)}}
+.tile{position:relative;display:block;min-width:0;overflow:hidden;background:var(--green);color:#fff;text-align:center;
+text-decoration:none;border-radius:16px;box-shadow:0 14px 34px rgba(32,57,29,.14);transition:transform .15s ease,box-shadow .15s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 20px 44px rgba(32,57,29,.22)}
+.tile .ph{overflow:hidden;
+-webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%);
+mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%)}
+.tile img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--focus,50% 25%);
+background:var(--green);transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}
+.tile .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.tile h2{margin:0;font-size:2.9rem;line-height:1.02;letter-spacing:-.04em;overflow-wrap:anywhere}
+.tile h2.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
+@media (min-width:681px){.tile h2{font-size:3.2rem}.tile h2.long{font-size:min(3.2rem,calc(280px / var(--chars) * 1.75))}}
+.tile .role{margin:8px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550;line-height:1.35}
+.highlights{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.highlights li{display:inline-flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid rgba(250,175,88,.5);
+border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.76rem;font-weight:700;line-height:1.35;text-shadow:none}
+.highlights li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .foot{padding:1rem;text-align:center;color:var(--muted);font-size:.8rem}
 .foot a{color:var(--muted)}
-"""
+""" + STAT_CSS
 
 
 def esc(value) -> str:
@@ -389,10 +402,25 @@ def highlight(text: str) -> str:
             f'<span class="lbl">{small_html}<strong>{esc(key)}</strong></span></li>')
 
 
+def highlights_html(t: dict) -> str:
+    """The pill as it shows on the photo (profile hero and board tile): stats side by side in one row; chips (if any)
+    follow in their own list, so the two never squeeze together."""
+    items = [highlight(x.strip()) for x in str(t.get("pill") or "").split("·") if x.strip()]
+    stats = [x for x in items if 'class="stat"' in x]
+    chips = [x for x in items if 'class="stat"' not in x]
+    return ((f'<ul class="highlights has-stats">{"".join(stats)}</ul>' if stats else "")
+            + (f'<ul class="highlights{" chips-after" if stats else ""}">{"".join(chips)}</ul>' if chips else ""))
+
+
+def name_fit_attr(t: dict) -> str:
+    """class/style for the name on the photo: a long full name is sized to stay on one line (see .long)."""
+    return f' class="long" style="--chars:{len(t["name"])}"' if " " in t["name"] and len(t["name"]) > 10 else ""
+
+
 def portrait_style(t: dict) -> str:
     """Inline style of the profile photo: --focus (profile_focus, else photo_focus) is the object-position, and
     --zoom (profile_zoom, default 1) scales the photo around that point. Values come from trainers/photo-adjuster.html
-    in the engine repo; only the profile page reads them (the card and the board tile keep their own settings)."""
+    in the engine repo; the profile hero and the trainer's tile on the board both use them (the card has its own)."""
     style = f"--focus:{t.get('profile_focus') or t.get('photo_focus', '50% 25%')}"
     if t.get("profile_zoom") and float(t["profile_zoom"]) != 1:
         style += f";--zoom:{float(t['profile_zoom']):g}"
@@ -583,7 +611,7 @@ def profile_page(t: dict, preview: dict) -> str:
                          f'aria-label="{esc(label)}" title="{esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>')
     socials = "".join(links)
     education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
-    name_fit = f' class="long" style="--chars:{len(t["name"])}"' if " " in t["name"] and len(t["name"]) > 10 else ""
+    name_fit = name_fit_attr(t)
     first = esc(t.get("nickname") or t["name"].split()[0])
     nickname = t.get("nickname") or ""
     nick = (f' <span class="nickname">({esc(nickname)})</span>'
@@ -597,13 +625,7 @@ def profile_page(t: dict, preview: dict) -> str:
     image = {"url": f"{SITE}/trainers/{preview['rel']}?v={version(preview['path'])}", "w": preview["w"], "h": preview["h"],
              "alt": f"{t['name']}, {t.get('role', 'personal trainer')}"}
     # Link-preview text. og:site_name already says MemtoFit, so the title does not repeat it.
-    points = [x.strip() for x in str(t.get("pill") or "").split("·") if x.strip()]
-    items = [highlight(x) for x in points]
-    stats = [x for x in items if 'class="stat"' in x]
-    chips = [x for x in items if 'class="stat"' not in x]
-    # Stats sit side by side in one row; chips (if any) follow in their own list, so the two never squeeze together.
-    highlights = ((f'<ul class="highlights has-stats">{"".join(stats)}</ul>' if stats else "")
-                  + (f'<ul class="highlights{" chips-after" if stats else ""}">{"".join(chips)}</ul>' if chips else ""))
+    highlights = highlights_html(t)
     title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
@@ -669,12 +691,12 @@ def profile_page(t: dict, preview: dict) -> str:
 
 def board_page(trainers: list[dict]) -> str:
     tiles = "".join(f"""
-    <a class="tile" href="t/{esc(t['slug'])}.html">
-      <img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="300" height="300" style="--focus:{esc(t.get('photo_focus', '50% 25%'))}">
-      <div class="body">
-        <h2>{esc(t.get('nickname') or t['name'])}</h2>
+    <a class="tile" href="t/{esc(t['slug'])}.html" aria-label="{esc(t['name'])}, {esc(t.get('role'))}">
+      <div class="ph"><img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="400" height="500" style="{portrait_style(t)}"></div>
+      <div class="intro">
+        <h2{name_fit_attr(t)}>{esc(t['name'])}</h2>
         <p class="role">{esc(t.get('role'))}</p>
-        <p class="sum">{esc(t.get('summary'))}</p>
+        {highlights_html(t)}
       </div>
     </a>""" for t in trainers)
     board_image = {"url": f"{SITE}/og-image.jpg?v=2", "w": 1200, "h": 630, "alt": "MemtoFit"}
