@@ -176,7 +176,7 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 /* Name on the photo: the largest text on the hero (approved 2026-12-08, option C size 2). */
 .intro h1{font-size:2.9rem;line-height:1.02}
 @media (min-width:681px){.intro h1{font-size:3.4rem}}
-/* A long full name ("Roya Mahmoudi") stays on one line, so the photo keeps the face clear; still the largest text. */
+/* A long full name (a space and more than 10 letters) stays on one line, so the photo keeps the face clear; still the largest text. */
 .intro h1.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
 @media (min-width:681px){.intro h1.long{font-size:min(3.4rem,calc(300px / var(--chars) * 1.75))}}
 /* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number

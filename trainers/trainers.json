@@ -3,7 +3,7 @@
   "trainers": [
     {
       "slug": "roya",
-      "name": "Roya Mahmoudi",
+      "name": "Roya",
       "nickname": "Roya",
       "eyebrow": "Exercise Coach",
       "role": "Certified Fitness & Strength Coach",
@@ -28,10 +28,10 @@
       "photo_focus": "51% 28%",
       "card_title": "Certified Fitness & Strength Coach",
       "share_description": "Combining scientific knowledge, professional coaching, and artificial intelligence to create safer, smarter, and individualized training programs.",
-      "card_focus": "51% 28%",
-      "card_zoom": 1,
-      "profile_focus": "51% 30%",
-      "profile_zoom": 1
+      "card_focus": "49.2% 80.9%",
+      "card_zoom": 1.11,
+      "profile_focus": "54.1% 38.3%",
+      "profile_zoom": 1.12
     },
     {
       "slug": "nima",
