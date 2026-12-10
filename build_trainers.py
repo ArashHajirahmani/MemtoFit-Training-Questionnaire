@@ -34,11 +34,13 @@ ICONS = {
     "facebook": '<path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/>',
     "linkedin": '<path d="M5.2 3a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM3.4 9h3.6v12H3.4V9zm5.8 0h3.4v1.6h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21H17v-6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21H9.2V9z"/>',
     "telegram": '<path d="M21.4 4.2 18.3 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.5 13 2 11.6c-1-.3-1-1 .2-1.5L20 3.3c.8-.3 1.6.2 1.4.9z"/>',
+    # Storefront (awning over a shop with a door), drawn for MemtoFit: for a trainer's business page.
+    "shop": '<path d="M3.5 3h17l1.5 5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0zM4 12v9h16v-9h-2v7h-3v-5H9v5H6v-7z"/>',
     "whatsapp": '<path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/>',
 }
 LABELS = {"instagram": "Instagram", "facebook": "Facebook", "linkedin": "LinkedIn",
-          "telegram": "Telegram", "whatsapp": "WhatsApp"}
-SOCIALS_SHOWN = ("instagram", "linkedin")
+          "telegram": "Telegram", "whatsapp": "WhatsApp", "shop": "Shop"}
+SOCIALS_SHOWN = ("instagram", "linkedin", "shop")
 LEAVE_TEXT = ("Your privacy comes first. We never share your personal information with trainers. "
               "If you choose to visit their social media pages or contact them directly, you'll be leaving "
               "MemtoFit and subject to that platform's privacy policies.")
@@ -510,10 +512,14 @@ def profile_page(t: dict, preview: dict) -> str:
     """One public profile, t/<slug>.html. Every active trainer in trainers.json gets the same approved layout:
     photo hero (profile_focus / profile_zoom) with the name, role and highlights (pill → stats or chips, see
     highlight()) on it; education under the photo; message box and biography beside it on desktop."""
-    socials = "".join(
-        f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
-        f'aria-label="{LABELS[name]}" title="{LABELS[name]}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>'
-        for name, url in t.get("socials", {}).items() if url and name in SOCIALS_SHOWN)
+    links = []  # socials: {network: url} or {network: {"url", "label"}}; the label names the link on hover / for screen readers
+    for name, value in t.get("socials", {}).items():
+        url, label = (value.get("url"), value.get("label")) if isinstance(value, dict) else (value, None)
+        if url and name in SOCIALS_SHOWN:
+            label = label or LABELS[name]
+            links.append(f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
+                         f'aria-label="{esc(label)}" title="{esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>')
+    socials = "".join(links)
     education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
     first = esc(t.get("nickname") or t["name"].split()[0])
     nickname = t.get("nickname") or ""
