@@ -28,7 +28,7 @@ except ImportError:  # pages still build; link-preview cards need Pillow
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "trainers" / "trainers.json"
-SITE = "https://memtofit.memtoria.com"
+SITE = "https://memtofit.com"
 # Cloudflare Turnstile site key (public) for the "Let's Train Together" form. Cloudflare checks the visitor only
 # after Send is pressed. Empty: the form sends without the check. The secret key lives in Supabase Vault
 # (see supabase/migrations/20261208_coach_lead_turnstile.sql), never here.
@@ -526,7 +526,7 @@ def card(t: dict) -> dict:
     for line in wrap(d, t.get("summary", ""), font(False, 27), width, 4):
         d.text((x, y), line, font=font(False, 27), fill=(255, 255, 255))
         y += 40
-    d.text((x, H - 62), f"memtofit.memtoria.com/t/{t['slug']}", font=font(False, 22), fill=(205, 220, 198))
+    d.text((x, H - 62), f"memtofit.com/t/{t['slug']}", font=font(False, 22), fill=(205, 220, 198))
     canvas.save(path, "JPEG", quality=86, optimize=True, progressive=True)
     return {"path": path, "rel": rel, "w": W, "h": H}
 
