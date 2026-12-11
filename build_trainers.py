@@ -5,6 +5,7 @@ Outputs (static pages; the only database call is the "Get coached by me" form, w
 Turnstile only when Send is pressed and only if TURNSTILE_SITE_KEY is set):
   trainers.html             the "Our trainers" board (mobile-first, two-column tiles)
   t/<slug>.html             one profile per active trainer (mobile-first, the trainer's business card; short URL)
+  (a trainer with "active": false is taken off the site: the build deletes their profile, redirect and generated card)
   trainers/<slug>.html      redirect to t/<slug>.html, for links shared before the short URL
   trainers/img/<slug>-card.jpg  1200x630 link preview for Telegram / WhatsApp (unless og_image is given)
 
@@ -811,7 +812,21 @@ def main() -> int:
             clean_jpeg(preview["path"])
         (ROOT / "t" / f"{t['slug']}.html").write_text(profile_page(t, preview))
         (ROOT / "trainers" / f"{t['slug']}.html").write_text(redirect_page(t))
+    removed = []
+    for t in data["trainers"]:
+        if t.get("active"):
+            continue
+        # Off the public site: remove what earlier builds published. The entry, photo and portal account stay.
+        stale = [ROOT / "t" / f"{t['slug']}.html", ROOT / "trainers" / f"{t['slug']}.html"]
+        if not t.get("og_image"):
+            stale.append(ROOT / "trainers" / "img" / f"{t['slug']}-card.jpg")
+        for path in stale:
+            if path.exists():
+                path.unlink()
+                removed.append(str(path.relative_to(ROOT)))
     print(f"built trainers.html + {len(active)} profile(s)")
+    if removed:
+        print("removed (inactive): " + ", ".join(removed))
     return 0
 
 
