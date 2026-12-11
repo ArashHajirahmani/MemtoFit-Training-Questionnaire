@@ -101,11 +101,11 @@ transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}   /* profi
 h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
 .role{margin:16px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550}
-/* Experience highlights: the pill split on "·" into bullet chips, each with an orange dot. */
+/* Experience highlights: the pill split on "·" into chips (no bullet dot; stats are styled below). */
 .highlights{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:18px 0 0;padding:0;list-style:none}
 .highlights li{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid rgba(250,175,88,.5);
 border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.8rem;font-weight:700;line-height:1.35}
-.highlights li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
 .level{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 13px;
 border:1px solid rgba(250,175,88,.42);border-radius:999px;color:#ffe0b8;font-size:.78rem;font-weight:700;max-width:100%}
 .level::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
@@ -216,8 +216,9 @@ BOARD_CSS = BASE_CSS + """
 /* Trainer tiles: each one is the trainer's profile photo card (same photo, focus and zoom, the name, role and
    highlights on its faded lower part). One per row on phones, side by side at about the profile's size on desktop. */
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:400px;margin:0 auto}
-@media (min-width:681px){.grid{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;gap:1.4rem;max-width:none}}
-@media (min-width:1100px){.wrap{max-width:72rem}.grid{grid-template-columns:repeat(3,340px)}}
+/* Desktop: tiles wrap in centred rows, so any number of trainers (even one or two) sits in the middle of the page. */
+@media (min-width:681px){.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;max-width:none}.tile{flex:0 1 340px}}
+@media (min-width:1100px){.wrap{max-width:72rem}}
 .tile{position:relative;display:block;min-width:0;overflow:hidden;background:var(--green);color:#fff;text-align:center;
 text-decoration:none;border-radius:16px;box-shadow:0 14px 34px rgba(32,57,29,.14);transition:transform .15s ease,box-shadow .15s ease}
 .tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 20px 44px rgba(32,57,29,.22)}
@@ -234,7 +235,7 @@ background:var(--green);transform:scale(var(--zoom,1));transform-origin:var(--fo
 .highlights{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .highlights li{display:inline-flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid rgba(250,175,88,.5);
 border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.76rem;font-weight:700;line-height:1.35;text-shadow:none}
-.highlights li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
 .foot{padding:1rem;text-align:center;color:var(--muted);font-size:.8rem}
 .foot a{color:var(--muted)}
 """ + STAT_CSS

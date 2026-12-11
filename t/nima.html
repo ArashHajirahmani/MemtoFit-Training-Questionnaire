@@ -54,11 +54,11 @@ transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}   /* profi
 h1{margin:0;font-size:clamp(1.8rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
 .nickname{color:#f4d5ad;font-weight:500}
 .role{margin:16px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550}
-/* Experience highlights: the pill split on "·" into bullet chips, each with an orange dot. */
+/* Experience highlights: the pill split on "·" into chips (no bullet dot; stats are styled below). */
 .highlights{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:18px 0 0;padding:0;list-style:none}
 .highlights li{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid rgba(250,175,88,.5);
 border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.8rem;font-weight:700;line-height:1.35}
-.highlights li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
 .level{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 13px;
 border:1px solid rgba(250,175,88,.42);border-radius:999px;color:#ffe0b8;font-size:.78rem;font-weight:700;max-width:100%}
 .level::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
@@ -186,7 +186,7 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
         <div class="intro">
           <h1>Nima</h1>
           <p class="role">Professional Bodybuilding Coach</p>
-          <ul class="highlights has-stats"><li class="stat"><span class="num">15<i>+</i></span><span class="lbl"><small>years of</small> <strong>personal training</strong></span></li><li class="stat"><span class="num">9<i>+</i></span><span class="lbl"><small>years of</small> <strong>professional coaching</strong></span></li></ul>
+          <ul class="highlights has-stats"><li class="stat"><span class="num">15<i>+</i></span><span class="lbl"><small>years of</small> <strong>personal training</strong></span></li><li class="stat"><span class="num">9<i>+</i></span><span class="lbl"><small>years of</small> <strong>professional coaching</strong></span></li></ul><ul class="highlights chips-after"><li class="chip">Certified Level 3 Fitness Coach &amp; Bodybuilding Coach</li></ul>
         </div>
       </header>
       <div class="content edu-wrap">
