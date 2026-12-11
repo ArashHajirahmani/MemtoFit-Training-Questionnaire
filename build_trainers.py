@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate the public trainer pages from trainers/trainers.json.
 
-Outputs (static pages; the only database call is the "Get coached by me" form):
+Outputs (static pages; the only database call is the "Get coached by me" form, which loads Cloudflare
+Turnstile only when Send is pressed and only if TURNSTILE_SITE_KEY is set):
   trainers.html             the "Our trainers" board (mobile-first, two-column tiles)
   t/<slug>.html             one profile per active trainer (mobile-first, the trainer's business card; short URL)
   trainers/<slug>.html      redirect to t/<slug>.html, for links shared before the short URL
@@ -28,6 +29,10 @@ except ImportError:  # pages still build; link-preview cards need Pillow
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "trainers" / "trainers.json"
 SITE = "https://memtofit.memtoria.com"
+# Cloudflare Turnstile site key (public) for the "Let's Train Together" form. Cloudflare checks the visitor only
+# after Send is pressed. Empty: the form sends without the check. The secret key lives in Supabase Vault
+# (see supabase/migrations/20261208_coach_lead_turnstile.sql), never here.
+TURNSTILE_SITE_KEY = ""
 
 ICONS = {
     "instagram": '<path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zm5.1-2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/>',
@@ -128,6 +133,7 @@ border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
 background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical;color:var(--ink)}
 .lead textarea:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--green)}
 .lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead .cf.on{margin-top:.8rem}
 .lead .row{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:.8rem}
 .lead button{min-height:2.9rem;padding:0 1.4rem;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .lead button:disabled{opacity:.6;cursor:default}
@@ -548,29 +554,106 @@ PROFILE_JS = """
   var form = document.getElementById("lead");
   if (!form) return;
   var msg = form.querySelector(".msg");
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var text = form.message.value.trim();
+  var btn = form.querySelector("button");
+  var box = form.querySelector(".cf");
+  var siteKey = form.dataset.turnstile || "";
+  var widget = null;
+  var run = 0;
+  var waiting = [];
+  function say(kind, text) {
     msg.hidden = false;
-    if (text.length < 8) { msg.className = "msg err"; msg.textContent = "Please add a way to reach you."; return; }
-    var btn = form.querySelector("button");
-    btn.disabled = true;
+    msg.className = kind ? "msg " + kind : "msg";
+    msg.textContent = text;
+  }
+  function fail(text) {
+    run++;
+    btn.disabled = false;
+    box.classList.remove("on");
+    say("err", text);
+  }
+  function dropWidget() {
+    if (widget !== null && window.turnstile) window.turnstile.remove(widget);
+    widget = null;
+    box.textContent = "";
+  }
+  // Cloudflare's script is fetched on the first Send, never on page load.
+  function loadTurnstile(done) {
+    if (window.turnstile) return done(window.turnstile);
+    waiting.push(done);
+    if (waiting.length > 1) return;
+    function finish(ts) {
+      var list = waiting;
+      waiting = [];
+      list.forEach(function (fn) { fn(ts); });
+    }
+    window.memtofitTurnstile = function () { finish(window.turnstile); };
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=memtofitTurnstile";
+    s.onerror = function () { s.remove(); finish(null); };
+    document.head.appendChild(s);
+  }
+  // Runs Cloudflare's check for this press only. Most people pass without seeing anything;
+  // a checkbox appears above Send only when Cloudflare wants one.
+  function check(done) {
+    if (!siteKey) return done("");
+    var mine = ++run;
+    loadTurnstile(function (ts) {
+      if (mine !== run) return;
+      if (!ts) return fail("The safety check could not load. Please try again in a moment.");
+      dropWidget();
+      widget = ts.render(box, {
+        sitekey: siteKey,
+        action: "coach_lead",
+        appearance: "interaction-only",
+        theme: "light",
+        size: "flexible",
+        retry: "never",
+        callback: function (token) {
+          if (mine !== run) return;
+          box.classList.remove("on");
+          done(token);
+        },
+        "before-interactive-callback": function () {
+          if (mine !== run) return;
+          box.classList.add("on");
+          say("", "Please confirm you are human to send your message.");
+        },
+        "error-callback": function () {
+          if (mine === run) fail("The safety check did not pass. Please press Send again.");
+          return true;
+        },
+        "timeout-callback": function () {
+          if (mine === run) fail("The safety check timed out. Please press Send again.");
+        }
+      });
+    });
+  }
+  function send(text, token) {
     var cfg = window.MEMTOFIT || {};
+    var body = { p_slug: form.dataset.slug, p_message: text, p_hp: form.website.value, p_ms: Date.now() - opened };
+    if (token) body.p_token = token;
+    say("", "Sending…");
     fetch(String(cfg.url || "").replace(/\\/$/, "") + "/rest/v1/rpc/submit_coach_lead", {
       method: "POST",
       headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_slug: form.dataset.slug, p_message: text, p_hp: form.website.value, p_ms: Date.now() - opened })
+      body: JSON.stringify(body)
     }).then(function (res) {
       if (!res.ok) throw new Error(String(res.status));
+      dropWidget();
       form.message.value = "";
       form.message.disabled = true;
-      msg.className = "msg ok";
-      msg.textContent = "Thank you. Memtoria will contact you soon.";
+      say("ok", "Thank you. Memtoria will contact you soon.");
     }).catch(function () {
-      btn.disabled = false;
-      msg.className = "msg err";
-      msg.textContent = "That did not send. Please try again in a moment.";
+      fail("That did not send. Please try again in a moment.");
     });
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = form.message.value.trim();
+    if (text.length < 8) { say("err", "Please add a way to reach you."); return; }
+    btn.disabled = true;
+    say("", "Sending…");
+    check(function (token) { send(text, token); });
   });
 })();
 """
@@ -663,10 +746,11 @@ def profile_page(t: dict, preview: dict) -> str:
       </div>
       <section class="lead" aria-labelledby="lead-title">
         <h2 id="lead-title">Let&#39;s Train Together</h2>
-        <form id="lead" data-slug="{esc(t['slug'])}" novalidate>
+        <form id="lead" data-slug="{esc(t['slug'])}" data-turnstile="{esc(TURNSTILE_SITE_KEY)}" novalidate>
           <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
           <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
             placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+          <div class="cf"></div>
           <div class="row">
             <button type="submit">Send</button>
           </div>
