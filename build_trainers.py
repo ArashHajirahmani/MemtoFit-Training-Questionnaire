@@ -50,6 +50,14 @@ ICONS = {
 LABELS = {"instagram": "Instagram", "facebook": "Facebook", "linkedin": "LinkedIn",
           "telegram": "Telegram", "whatsapp": "WhatsApp", "shop": "Shop"}
 SOCIALS_SHOWN = ("instagram", "linkedin", "shop")
+ARROW = ('<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" '
+         'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def social_handle(url: str) -> str:
+    """The line under a social card's name: @name for Instagram, otherwise the address without https:// or www."""
+    bare = re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
+    return "@" + bare.rsplit("/", 1)[-1] if bare.startswith("instagram.com/") and "/" in bare else bare
 LEAVE_TEXT = ("Your privacy comes first. We never share your personal information with trainers. "
               "If you choose to visit their social media pages or contact them directly, you'll be leaving "
               "MemtoFit and subject to that platform's privacy policies.")
@@ -122,14 +130,20 @@ font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 background:#fff;font-size:.94rem;font-weight:650}
 .credentials li::before{content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900}
 .bio{margin:0 0 .9em;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;
-padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#fbfaf5}
-.footer-note{margin:0;color:var(--muted);font-size:.86rem}
-.socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.social-link{display:grid;width:42px;height:42px;place-items:center;border:1px solid #dfe3d8;border-radius:50%;
-color:var(--green);background:#fff;transition:transform .18s ease,background .18s ease,color .18s ease}
-.social-link:hover{transform:translateY(-2px);border-color:var(--green);color:#fff;background:var(--green)}
-.social-link svg{width:19px;height:19px;fill:currentColor}
+/* Social links: a section of its own at the end of the profile, one card per link (round icon, name, handle,
+   arrow); side by side on desktop, stacked on phones. Clicking still opens the "Leaving MemtoFit" notice first. */
+.follow{padding:clamp(22px,4vw,34px) clamp(22px,5vw,54px) clamp(26px,4vw,40px);border-top:1px solid var(--line);background:#fbfaf5}
+.follow .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,340px))}
+@media (max-width:680px){.follow .cards{grid-template-columns:minmax(0,1fr)}}
+.social-link{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+background:#fff;color:var(--ink);text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.social-link:hover{transform:translateY(-2px);border-color:var(--green);box-shadow:0 8px 22px rgba(32,57,29,.1)}
+.social-link .ic{display:grid;flex:none;width:46px;height:46px;place-items:center;border-radius:50%;background:var(--green);color:#fff}
+.social-link .ic svg{width:22px;height:22px;fill:currentColor}
+.social-link .tx{display:grid;flex:1;gap:2px;min-width:0;text-align:left}
+.social-link strong{font-size:1rem}
+.social-link small{overflow:hidden;color:var(--muted);font-size:.86rem;text-overflow:ellipsis;white-space:nowrap}
+.social-link .go{flex:none;width:20px;height:20px;color:var(--orange)}
 .lead{margin:0 clamp(22px,5vw,54px) clamp(22px,5vw,40px);padding:clamp(18px,4vw,28px);border:1px solid var(--line);
 border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
 .lead h2{margin:0 0 1rem;color:var(--green);font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em}
@@ -177,8 +191,6 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
  .role{margin-top:8px}
  .content{grid-template-columns:1fr}
  .credentials li{width:100%}
- .footer{flex-direction:column;justify-content:center;text-align:center}
- .socials{justify-content:center}
 }
 /* Desktop: left column = the photo with name, title and bullets on it (same look as mobile) and Education under it;
    right column = Biography, then the message box. */
@@ -689,13 +701,14 @@ def profile_page(t: dict, preview: dict) -> str:
     """One public profile, t/<slug>.html. Every active trainer in trainers.json gets the same approved layout:
     photo hero (profile_focus / profile_zoom) with the name, role and highlights (pill → stats or chips, see
     highlight()) on it; education under the photo; message box and biography beside it on desktop."""
-    links = []  # socials: {network: url} or {network: {"url", "label"}}; the label names the link on hover / for screen readers
+    links = []  # socials: {network: url} or {network: {"url", "label"}}; the label is the card's name, the handle comes from the url
     for name, value in t.get("socials", {}).items():
         url, label = (value.get("url"), value.get("label")) if isinstance(value, dict) else (value, None)
         if url and name in SOCIALS_SHOWN:
             label = label or LABELS[name]
-            links.append(f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
-                         f'aria-label="{esc(label)}" title="{esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></a>')
+            links.append(f'<a class="social-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="{esc(label)}">'
+                         f'<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg></span>'
+                         f'<span class="tx"><strong>{esc(label)}</strong><small>{esc(social_handle(url))}</small></span>{ARROW}</a>')
     socials = "".join(links)
     education = "".join(f"<li>{esc(item)}</li>" for item in t.get("education", []))
     name_fit = name_fit_attr(t)
@@ -716,10 +729,10 @@ def profile_page(t: dict, preview: dict) -> str:
     title = t.get("share_title") or f"Get to Know {t.get('nickname') or t['name'].split()[0]}"
     description = t.get("share_description") or SHARE_DESCRIPTION
     social_block = (f"""
-  <footer class="footer">
-    <p class="footer-note">View {first} on social media</p>
-    <nav class="socials" aria-label="Social media links">{socials}</nav>
-  </footer>""" if socials else "")
+  <section class="follow" aria-labelledby="social-title">
+    <h2 class="section-label" id="social-title">View {first} on social media</h2>
+    <nav class="cards" aria-label="Social media links">{socials}</nav>
+  </section>""" if socials else "")
     return head(title, description, image, url, PROFILE_CSS, "../", "profile", extra) + f"""<body>
 <main class="profile">
   <div class="topline"></div>

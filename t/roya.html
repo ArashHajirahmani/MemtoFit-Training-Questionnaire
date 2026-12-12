@@ -71,14 +71,20 @@ font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 background:#fff;font-size:.94rem;font-weight:650}
 .credentials li::before{content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900}
 .bio{margin:0 0 .9em;color:#4c5349;font-size:clamp(.94rem,2.5vw,.97rem);line-height:1.8}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;
-padding:20px clamp(22px,5vw,54px);border-top:1px solid var(--line);background:#fbfaf5}
-.footer-note{margin:0;color:var(--muted);font-size:.86rem}
-.socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.social-link{display:grid;width:42px;height:42px;place-items:center;border:1px solid #dfe3d8;border-radius:50%;
-color:var(--green);background:#fff;transition:transform .18s ease,background .18s ease,color .18s ease}
-.social-link:hover{transform:translateY(-2px);border-color:var(--green);color:#fff;background:var(--green)}
-.social-link svg{width:19px;height:19px;fill:currentColor}
+/* Social links: a section of its own at the end of the profile, one card per link (round icon, name, handle,
+   arrow); side by side on desktop, stacked on phones. Clicking still opens the "Leaving MemtoFit" notice first. */
+.follow{padding:clamp(22px,4vw,34px) clamp(22px,5vw,54px) clamp(26px,4vw,40px);border-top:1px solid var(--line);background:#fbfaf5}
+.follow .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,340px))}
+@media (max-width:680px){.follow .cards{grid-template-columns:minmax(0,1fr)}}
+.social-link{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+background:#fff;color:var(--ink);text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.social-link:hover{transform:translateY(-2px);border-color:var(--green);box-shadow:0 8px 22px rgba(32,57,29,.1)}
+.social-link .ic{display:grid;flex:none;width:46px;height:46px;place-items:center;border-radius:50%;background:var(--green);color:#fff}
+.social-link .ic svg{width:22px;height:22px;fill:currentColor}
+.social-link .tx{display:grid;flex:1;gap:2px;min-width:0;text-align:left}
+.social-link strong{font-size:1rem}
+.social-link small{overflow:hidden;color:var(--muted);font-size:.86rem;text-overflow:ellipsis;white-space:nowrap}
+.social-link .go{flex:none;width:20px;height:20px;color:var(--orange)}
 .lead{margin:0 clamp(22px,5vw,54px) clamp(22px,5vw,40px);padding:clamp(18px,4vw,28px);border:1px solid var(--line);
 border-radius:16px;background:#fbfaf5;border-top:5px solid var(--orange)}
 .lead h2{margin:0 0 1rem;color:var(--green);font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em}
@@ -126,8 +132,6 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
  .role{margin-top:8px}
  .content{grid-template-columns:1fr}
  .credentials li{width:100%}
- .footer{flex-direction:column;justify-content:center;text-align:center}
- .socials{justify-content:center}
 }
 /* Desktop: left column = the photo with name, title and bullets on it (same look as mobile) and Education under it;
    right column = Biography, then the message box. */
@@ -218,10 +222,10 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
       </section>
     </div>
   </div>
-  <footer class="footer">
-    <p class="footer-note">View Roya on social media</p>
-    <nav class="socials" aria-label="Social media links"><a class="social-link" href="https://www.instagram.com/r.mahmoudi779" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zm5.1-2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></a></nav>
-  </footer>
+  <section class="follow" aria-labelledby="social-title">
+    <h2 class="section-label" id="social-title">View Roya on social media</h2>
+    <nav class="cards" aria-label="Social media links"><a class="social-link" href="https://www.instagram.com/r.mahmoudi779" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zm5.1-2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></span><span class="tx"><strong>Instagram</strong><small>@r.mahmoudi779</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
+  </section>
 </main>
 <footer class="legal">© 2026 Memtoria Tech Inc. · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></footer>
 <dialog class="leave" id="leave" aria-labelledby="leave-title">
