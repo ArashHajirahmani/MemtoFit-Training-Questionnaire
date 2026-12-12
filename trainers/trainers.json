@@ -1,5 +1,5 @@
 {
-  "_note": "Admin-edited. John is a sample trainer, kept off the public site (active: false); Roya and Nima have real photos and final text. active: false takes a trainer off the public site: the build deletes their profile, redirect page and generated preview card; the entry, photo and portal account stay. bio: one paragraph per line. pill: profile highlights separated by ' · '; one that starts with a number ('15+ years of personal training') or a degree ('PhD student in Exercise Physiology') shows on the photo as a stat (big number or degree, small words, bold key words), any other as a chip; keep it to about 3 so the face stays clear. eyebrow: shown on the preview card only (default 'Personal Trainer'), not on the profile photo. Run: python3 build_trainers.py. photo: any reasonable ratio, JPEG named img/<slug>.jpg; the build strips all metadata (EXIF, GPS, comments, content credentials) from photos and cards. Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. socials: {network: url}; networks shown: instagram, linkedin, shop (shop icon, e.g. a business page); a value can also be {\"url\", \"label\"} to set the hover/screen-reader name. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
+  "_note": "Admin-edited. John is a sample trainer, kept off the public site (active: false); Roya and Nima have real photos and final text. active: false takes a trainer off the public site: the build deletes their profile, redirect page and generated preview card; the entry, photo and portal account stay. bio: one paragraph per line. pill: profile highlights separated by ' · '; one that starts with a number ('15+ years of personal training') or a degree ('PhD student in Exercise Physiology') shows on the photo as a stat (big number or degree, small words, bold key words), any other as a chip; keep it to about 3 so the face stays clear. eyebrow: shown on the preview card only (default 'Personal Trainer'), not on the profile photo. Run: python3 build_trainers.py (it writes the tiles into index.html, the profiles, and trainers.html as a redirect to the landing). photo: any reasonable ratio, JPEG named img/<slug>.jpg; the build strips all metadata (EXIF, GPS, comments, content credentials) from photos and cards. order sets the tile order on the landing page (memtofit.com); optional mobile_order overrides it on phones (lowest first; trainers without one follow). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. socials: {network: url}; networks shown: instagram, linkedin, shop (shop icon, e.g. a business page); a value can also be {\"url\", \"label\"} to set the hover/screen-reader name. share_title / share_description: the link-preview text (defaults: Get to Know <first name> / a short generic line).",
   "trainers": [
     {
       "slug": "roya",
@@ -24,6 +24,7 @@
         "instagram": "https://www.instagram.com/r.mahmoudi779"
       },
       "order": 1,
+      "mobile_order": 2,
       "active": true,
       "photo_focus": "51% 28%",
       "card_title": "Certified Fitness & Strength Coach",
@@ -55,6 +56,7 @@
         }
       },
       "order": 2,
+      "mobile_order": 1,
       "active": true,
       "photo_focus": "50% 20%",
       "card_title": "Professional Bodybuilding Coach",

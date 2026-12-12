@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MemtoFit</title>
+<title>MemtoFit · Train with expert coaches</title>
 <link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-192.png?v=4" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" sizes="180x180">
@@ -18,6 +18,13 @@ try {
   var fromApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search || "");
   var wantsHome = /(?:^|[?&])home=1(?:&|$)/.test(location.search || "");
   var hasSlot = /(?:^|[?&])s=/.test(location.search || "");
+  // A visitor without a personal link sees the landing page. A link (?s=… or #<id>) or the installed app opens the
+  // student home, exactly as before.
+  var hashId = /^#?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\.|$)/i.test(location.hash || "");
+  if (hasSlot || hashId || standalone || fromApp) {
+    document.documentElement.classList.add("memtofit-student");
+    document.title = "MemtoFit";
+  }
   if (standalone || fromApp) document.documentElement.classList.add("memtofit-app");
   if (!wantsHome && (standalone || fromApp || hasSlot)) {
     document.documentElement.classList.add("memtofit-hold");
@@ -29,13 +36,14 @@ try {
   }
 } catch (e) {}
 </script>
-<meta name="description" content="Your training profile and your program.">
+<meta name="description" content="A personal training program for your gym, reviewed by a real trainer before you start.">
 <link rel="canonical" href="https://memtofit.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MemtoFit">
+<meta property="og:locale" content="en_CA">
 <meta property="og:url" content="https://memtofit.com/">
 <meta property="og:title" content="MemtoFit">
-<meta property="og:description" content="Your training profile and your program.">
+<meta property="og:description" content="Personal training programs, reviewed by a real trainer.">
 <meta property="og:image" content="https://memtofit.com/og-image.jpg?v=2">
 <meta property="og:image:secure_url" content="https://memtofit.com/og-image.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
@@ -44,7 +52,7 @@ try {
 <meta property="og:image:alt" content="MemtoFit">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MemtoFit">
-<meta name="twitter:description" content="Your training profile and your program.">
+<meta name="twitter:description" content="Personal training programs, reviewed by a real trainer.">
 <meta name="twitter:image" content="https://memtofit.com/og-image.jpg?v=2">
 <style>
   :root {
@@ -196,10 +204,57 @@ try {
     font: 600 1.2rem/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @keyframes transfer-spin { to { transform: rotate(360deg); } }
+  /* Landing page (visitors without a personal link) vs student home (a link or the installed app): see the script above. */
+  .landing { display: none; }
+  html:not(.memtofit-student) .landing { display: flex; flex-direction: column; flex: 1 0 auto; }
+  html:not(.memtofit-student) .student { display: none !important; }
+  html:not(.memtofit-student) body { background: #fff; }
   @media (prefers-reduced-motion: reduce) {
     .transfer-mark .orbit { animation: none; }
   }
 </style>
+<link rel="stylesheet" href="site.css?v=1">
+<!-- coach-css:start --><style>
+.coach-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%;max-width:400px;margin:0 auto}
+/* Desktop: tiles wrap in centred rows, so any number of trainers (even one or two) sits in the middle. */
+@media (min-width:681px){.coach-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;max-width:none}.coach{flex:0 1 340px}}
+/* Phones: mobile_order from trainers.json comes first (Nima, then Roya); tiles without one follow in desktop order. */
+@media (max-width:680px){.coach{order:var(--m-order,99)}}
+.coach{position:relative;display:block;min-width:0;overflow:hidden;background:var(--green);color:#fff;text-align:center;
+text-decoration:none;border-radius:16px;box-shadow:0 14px 34px rgba(32,57,29,.14);transition:transform .15s ease,box-shadow .15s ease;
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+.coach:hover,.coach:focus-visible{transform:translateY(-3px);box-shadow:0 20px 44px rgba(32,57,29,.22)}
+.coach .ph{overflow:hidden;
+-webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%);
+mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%)}
+.coach img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--focus,50% 25%);
+background:var(--green);transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}
+.coach .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.coach h2{margin:0;font-size:2.9rem;line-height:1.02;letter-spacing:-.04em;overflow-wrap:anywhere;color:#fff}
+.coach h2.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
+@media (min-width:681px){.coach h2{font-size:3.2rem}.coach h2.long{font-size:min(3.2rem,calc(280px / var(--chars) * 1.75))}}
+.coach .role{margin:8px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550;line-height:1.35}
+.coach .highlights{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.coach .highlights li{display:inline-flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid rgba(250,175,88,.5);
+border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.76rem;font-weight:700;line-height:1.35;text-shadow:none}
+.coach .highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
+/* Experience stats on the photo (approved 2026-12-08, option C): a highlight that starts with a number
+   ("15+ years of personal training") becomes a stat: the number large (tabular figures, orange "+"), "YEARS OF" small
+   in orange capitals, the key words bold. Stats sit side by side with a thin divider and no box. Highlights without
+   a number stay chips (the list then has no has-stats class). */
+.highlights li.stat::before{display:none}
+.highlights.has-stats{flex-direction:row;justify-content:center;align-items:flex-start;gap:0;margin-top:18px}
+.highlights.has-stats li.stat{flex:1 1 0;max-width:170px;min-width:0;flex-direction:column;gap:6px;padding:2px 14px;
+  border:0;border-radius:0;background:none;color:#fff}
+.highlights.chips-after{margin-top:12px}
+.highlights.has-stats li.stat+li.stat{border-left:1px solid rgba(255,255,255,.32)}
+.stat .num{font-variant-numeric:tabular-nums lining-nums;font-size:1.85rem;font-weight:800;line-height:1;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.stat .num i{font-style:normal;color:var(--orange)}
+.stat .lbl{display:flex;flex-direction:column;line-height:1.2;text-shadow:none}
+.stat .lbl small{color:var(--orange);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.stat .lbl strong{color:#fff;font-size:.78rem;font-weight:700}
+</style><!-- coach-css:end -->
 </head>
 <body>
 <div id="transfer" role="status" aria-live="polite">
@@ -224,13 +279,69 @@ try {
   </div>
   <p class="transfer-copy">Taking you to today's workout…</p>
 </div>
-<header class="hero">
+<div class="site landing" id="landing">
+<header class="site-nav"><div class="in">
+  <a class="site-logo" href="./"><svg viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="326" cy="250" r="87" fill="#FAAF58"/><circle cx="697" cy="250" r="87" fill="currentColor"/><path d="M268 476 386 569V800a59 59 0 0 1-118 0Z" fill="#FAAF58"/><path d="M327 422 512 567 698 422V800" fill="none" stroke="currentColor" stroke-width="118" stroke-linecap="round" stroke-linejoin="round"/></svg>MemtoFit</a>
+  <nav class="site-links" aria-label="Main"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a></nav>
+  <a class="site-login" href="#login" data-login>Log in</a>
+</div></header>
+<main class="home">
+  <section class="home-hello">
+    <p class="eyebrow">Personal training programs</p>
+    <h1>Train with expert coaches.</h1>
+    <p class="lede">A personal program for your gym, reviewed by a real trainer before you start.</p>
+  </section>
+  <section class="home-how" aria-label="How it works">
+    <ol class="steps">
+      <li><span class="n">1</span><b>Choose a trainer</b><span>Read their profile and send them a message.</span></li>
+      <li><span class="n">2</span><b>Fill in your training profile</b><span>Your goals, schedule, equipment and injuries.</span></li>
+      <li><span class="n">3</span><b>Get your program</b><span>Reviewed by your trainer, on your phone.</span></li>
+    </ol>
+    <a class="more-link" href="how-it-works.html">See how it works →</a>
+  </section>
+  <section class="lead" id="contact" aria-labelledby="lead-title">
+    <h2 id="lead-title">Get in touch</h2>
+    <p class="d">We’ll reply and help you choose a trainer.</p>
+    <form id="site-lead" data-turnstile="" novalidate>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <textarea name="message" maxlength="2000" required aria-labelledby="lead-title"
+        placeholder="Share your contact details (phone, email, WhatsApp, Telegram, etc.) and a little about yourself."></textarea>
+      <div class="cf"></div>
+      <div class="row"><button type="submit">Send</button></div>
+      <p class="msg" role="status" hidden></p>
+    </form>
+  </section>
+  <section class="home-coaches" aria-label="Our trainers">
+    <div class="coach-grid"><!-- coaches:start -->
+      <a class="coach" href="t/roya.html" aria-label="Roya, Certified Fitness &amp; Strength Coach" style="--m-order:2">
+        <div class="ph"><img src="trainers/img/roya.jpg?v=9b1bf036" alt="" loading="lazy" width="400" height="500" style="--focus:54.1% 38.3%;--zoom:1.12"></div>
+        <div class="intro">
+          <h2>Roya</h2>
+          <p class="role">Certified Fitness &amp; Strength Coach</p>
+          <ul class="highlights has-stats"><li class="stat"><span class="num">7</span><span class="lbl"><small>years of</small> <strong>coaching experience</strong></span></li><li class="stat"><span class="num">PhD</span><span class="lbl"><small>student in</small> <strong>Exercise Physiology</strong></span></li></ul><ul class="highlights chips-after"><li class="chip">TRX, Kettlebell &amp; CrossFit certified</li></ul>
+        </div>
+      </a>
+      <a class="coach" href="t/nima.html" aria-label="Nima, Professional Bodybuilding Coach" style="--m-order:1">
+        <div class="ph"><img src="trainers/img/nima.jpg?v=dcf1fbce" alt="" loading="lazy" width="400" height="500" style="--focus:79.3% 0%;--zoom:1.23"></div>
+        <div class="intro">
+          <h2>Nima</h2>
+          <p class="role">Professional Bodybuilding Coach</p>
+          <ul class="highlights has-stats"><li class="stat"><span class="num">15<i>+</i></span><span class="lbl"><small>years of</small> <strong>personal training</strong></span></li><li class="stat"><span class="num">9<i>+</i></span><span class="lbl"><small>years of</small> <strong>professional coaching</strong></span></li></ul><ul class="highlights chips-after"><li class="chip">Level 3 Fitness &amp; Bodybuilding Coach</li></ul>
+        </div>
+      </a>
+      <!-- coaches:end --></div>
+  </section>
+</main>
+<footer class="page-foot"><p>MemtoFit is a product of Memtoria Tech Inc.</p><p>© 2026 Memtoria Tech Inc. All rights reserved. · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
+<dialog class="login-box" id="login" aria-labelledby="login-title"></dialog>
+</div>
+<header class="hero student">
   <p class="brand">MemtoFit</p>
   <h1 id="hello">Welcome</h1>
   <p class="sub" id="need-link" hidden>Open the link you were sent.</p>
   <p class="sub" id="wait" hidden>One moment.</p>
 </header>
-<main class="wrap">
+<main class="wrap student">
   <div id="choices">
     <p class="guide" id="guide"></p>
     <div class="tiles">
@@ -246,13 +357,14 @@ try {
     <p class="hint" id="program-note" hidden>After your trainer builds it.</p>
   </div>
 </main>
-<footer class="site-foot"><p>v2.1 · © 2026 memtoria.com</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
+<footer class="site-foot student"><p>v2.1 · © 2026 Memtoria Tech Inc.</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
 <script src="config.js?v=4"></script>
 <script src="gate.js?v=5"></script>
 <script src="slot.js?v=5"></script>
 <script src="crypto.js?v=6"></script>
 <script src="install.js?v=8"></script>
 <script src="followups.js?v=5"></script>
+<script src="site.js?v=1"></script>
 <script>
 (function () {
   var TRANSFER_MS = 1000;

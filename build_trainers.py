@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Generate the public trainer pages from trainers/trainers.json.
 
-Outputs (static pages; the only database call is the "Get coached by me" form, which loads Cloudflare
-Turnstile only when Send is pressed and only if TURNSTILE_SITE_KEY is set):
-  trainers.html             the "Our trainers" board (mobile-first, two-column tiles)
+Outputs (static pages; the only database calls are the "Let's Train Together" and "Get in touch" forms, which
+load Cloudflare Turnstile only when Send is pressed and only if TURNSTILE_SITE_KEY is set):
+  index.html                the trainer tiles on the landing page (between the trainers markers; the rest of the page,
+                            including the student home it also serves, is hand-written) and the Turnstile key of the
+                            "Get in touch" form, which is also stamped into how-it-works.html and pricing.html
+  trainers.html             redirect to the landing page, for links to the old "Our trainers" board
   t/<slug>.html             one profile per active trainer (mobile-first, the trainer's business card; short URL)
   (a trainer with "active": false is taken off the site: the build deletes their profile, redirect and generated card)
   trainers/<slug>.html      redirect to t/<slug>.html, for links shared before the short URL
@@ -51,6 +54,7 @@ LEAVE_TEXT = ("Your privacy comes first. We never share your personal informatio
               "If you choose to visit their social media pages or contact them directly, you'll be leaving "
               "MemtoFit and subject to that platform's privacy policies.")
 CARD_TEMPLATE = ROOT / "trainers" / "card-template.html"
+SITE_FORMS = ("index.html", "how-it-works.html", "pricing.html")   # pages with the "Get in touch" form
 FONT_DIRS = ("/usr/share/fonts/truetype/noto/", "/usr/share/fonts/truetype/dejavu/")
 
 BASE_CSS = """
@@ -207,37 +211,34 @@ dialog.leave .stay{border:1.5px solid var(--green);background:transparent;color:
 """ + STAT_CSS
 
 
-BOARD_CSS = BASE_CSS + """
-.hero{background:var(--green);color:#F2F2F2;padding:1.35rem 1.1rem 1.5rem;text-align:center}
-.brand{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:.04em;color:var(--orange)}
-.hero h1{margin:.6rem 0 .3rem;font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:-.02em}
-.hero p.sub{margin:0 auto;max-width:28rem;opacity:.88;font-size:.95rem}
-.wrap{max-width:64rem;margin:0 auto;padding:1.1rem .8rem 2rem}
-/* Trainer tiles: each one is the trainer's profile photo card (same photo, focus and zoom, the name, role and
-   highlights on its faded lower part). One per row on phones, side by side at about the profile's size on desktop. */
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:400px;margin:0 auto}
-/* Desktop: tiles wrap in centred rows, so any number of trainers (even one or two) sits in the middle of the page. */
-@media (min-width:681px){.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;max-width:none}.tile{flex:0 1 340px}}
-@media (min-width:1100px){.wrap{max-width:72rem}}
-.tile{position:relative;display:block;min-width:0;overflow:hidden;background:var(--green);color:#fff;text-align:center;
-text-decoration:none;border-radius:16px;box-shadow:0 14px 34px rgba(32,57,29,.14);transition:transform .15s ease,box-shadow .15s ease}
-.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 20px 44px rgba(32,57,29,.22)}
-.tile .ph{overflow:hidden;
+# The trainer tiles on the landing page (index.html, between the trainers markers): each tile is the trainer's
+# profile photo card (same photo, focus and zoom, with the name, role and highlights on its faded lower part).
+# One per row on phones, side by side at about the profile's size on desktop. The class names start with "coach"
+# because the student home, served by the same index.html, already uses .tile.
+TILE_CSS = """
+.coach-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%;max-width:400px;margin:0 auto}
+/* Desktop: tiles wrap in centred rows, so any number of trainers (even one or two) sits in the middle. */
+@media (min-width:681px){.coach-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;max-width:none}.coach{flex:0 1 340px}}
+/* Phones: mobile_order from trainers.json comes first (Nima, then Roya); tiles without one follow in desktop order. */
+@media (max-width:680px){.coach{order:var(--m-order,99)}}
+.coach{position:relative;display:block;min-width:0;overflow:hidden;background:var(--green);color:#fff;text-align:center;
+text-decoration:none;border-radius:16px;box-shadow:0 14px 34px rgba(32,57,29,.14);transition:transform .15s ease,box-shadow .15s ease;
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+.coach:hover,.coach:focus-visible{transform:translateY(-3px);box-shadow:0 20px 44px rgba(32,57,29,.22)}
+.coach .ph{overflow:hidden;
 -webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%);
 mask-image:linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.18) 90%,rgba(0,0,0,.08) 100%)}
-.tile img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--focus,50% 25%);
+.coach img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--focus,50% 25%);
 background:var(--green);transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 25%)}
-.tile .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
-.tile h2{margin:0;font-size:2.9rem;line-height:1.02;letter-spacing:-.04em;overflow-wrap:anywhere}
-.tile h2.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
-@media (min-width:681px){.tile h2{font-size:3.2rem}.tile h2.long{font-size:min(3.2rem,calc(280px / var(--chars) * 1.75))}}
-.tile .role{margin:8px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550;line-height:1.35}
-.highlights{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
-.highlights li{display:inline-flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid rgba(250,175,88,.5);
+.coach .intro{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.coach h2{margin:0;font-size:2.9rem;line-height:1.02;letter-spacing:-.04em;overflow-wrap:anywhere;color:#fff}
+.coach h2.long{font-size:min(2.9rem,calc((100vw - 72px) / var(--chars) * 1.75));white-space:nowrap}
+@media (min-width:681px){.coach h2{font-size:3.2rem}.coach h2.long{font-size:min(3.2rem,calc(280px / var(--chars) * 1.75))}}
+.coach .role{margin:8px 0 0;color:rgba(255,255,255,.86);font-size:clamp(.92rem,2.6vw,1rem);font-weight:550;line-height:1.35}
+.coach .highlights{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.coach .highlights li{display:inline-flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid rgba(250,175,88,.5);
 border-radius:12px;background:rgba(32,57,29,.55);color:#ffe0b8;font-size:.76rem;font-weight:700;line-height:1.35;text-shadow:none}
-.highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
-.foot{padding:1rem;text-align:center;color:var(--muted);font-size:.8rem}
-.foot a{color:var(--muted)}
+.coach .highlights li.chip{justify-content:center;text-align:center}   /* chips: no bullet dot, text centred (2026-12-11) */
 """ + STAT_CSS
 
 
@@ -280,7 +281,8 @@ def head(title: str, description: str, image: dict, url: str, css: str, icon_pre
 
 
 def legal(prefix: str) -> str:
-    return (f'© 2026 memtoria.com · <a href="{prefix}privacy.html">Privacy</a> · '
+    # MemtoFit is a product; Memtoria Tech Inc. (Ontario) is the company that owns it and holds the copyright.
+    return (f'© 2026 Memtoria Tech Inc. · <a href="{prefix}privacy.html">Privacy</a> · '
             f'<a href="{prefix}terms.html">Terms</a>')
 
 
@@ -775,36 +777,67 @@ def profile_page(t: dict, preview: dict) -> str:
 """
 
 
-def board_page(trainers: list[dict]) -> str:
-    tiles = "".join(f"""
-    <a class="tile" href="t/{esc(t['slug'])}.html" aria-label="{esc(t['name'])}, {esc(t.get('role'))}">
-      <div class="ph"><img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="400" height="500" style="{portrait_style(t)}"></div>
-      <div class="intro">
-        <h2{name_fit_attr(t)}>{esc(t['name'])}</h2>
-        <p class="role">{esc(t.get('role'))}</p>
-        {highlights_html(t)}
-      </div>
-    </a>""" for t in trainers)
-    board_image = {"url": f"{SITE}/og-image.jpg?v=2", "w": 1200, "h": 630, "alt": "MemtoFit"}
-    return head("Our trainers · MemtoFit", "Meet the MemtoFit trainers.", board_image,
-                f"{SITE}/trainers", BOARD_CSS, "") + f"""<body>
-<header class="hero">
-  <p class="brand">MemtoFit</p>
-  <h1>Our trainers</h1>
-  <p class="sub">A named trainer reviews every program before you start.</p>
-</header>
-<main class="wrap"><div class="grid">{tiles}
-</div></main>
-<footer class="foot">{legal("")}</footer>
-</body>
-</html>
+def landing_tiles(trainers: list[dict]) -> str:
+    """The trainer tiles for the landing page (index.html). mobile_order (optional) sets the order on phones."""
+    def phone(t):
+        return f' style="--m-order:{int(t["mobile_order"])}"' if t.get("mobile_order") is not None else ""
+    return "".join(f"""
+      <a class="coach" href="t/{esc(t['slug'])}.html" aria-label="{esc(t['name'])}, {esc(t.get('role'))}"{phone(t)}>
+        <div class="ph"><img src="trainers/{esc(t['photo'])}?v={version(ROOT / 'trainers' / t['photo'])}" alt="" loading="lazy" width="400" height="500" style="{portrait_style(t)}"></div>
+        <div class="intro">
+          <h2{name_fit_attr(t)}>{esc(t['name'])}</h2>
+          <p class="role">{esc(t.get('role'))}</p>
+          {highlights_html(t)}
+        </div>
+      </a>""" for t in trainers) + "\n      "
+
+
+def board_redirect() -> str:
+    """trainers.html: the old "Our trainers" board. The landing page now shows the trainers, so old links go there."""
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Our trainers · MemtoFit</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{SITE}/">
+<meta property="og:site_name" content="MemtoFit">
+<meta property="og:url" content="{SITE}/">
+<meta property="og:title" content="MemtoFit · Train with expert coaches">
+<meta property="og:image" content="{SITE}/og-image.jpg?v=2">
+<meta http-equiv="refresh" content="0; url=./">
+</head><body><p><a href="./">Our trainers</a></p></body></html>
 """
+
+
+def inject(text: str, name: str, content: str, path: str) -> str:
+    """Replace what sits between <!-- name:start --> and <!-- name:end --> in a hand-written page."""
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    i, j = text.find(start), text.find(end)
+    if i < 0 or j < i:
+        raise SystemExit(f"{path}: markers {start} ... {end} are missing")
+    return text[:i + len(start)] + content + text[j:]
+
+
+def build_landing(trainers: list[dict]) -> None:
+    """index.html gets the tiles and their CSS; every site form ("Get in touch") gets the Turnstile site key."""
+    page = ROOT / "index.html"
+    text = page.read_text(encoding="utf-8")
+    text = inject(text, "coach-css", f"<style>{TILE_CSS}</style>", "index.html")
+    text = inject(text, "coaches", landing_tiles(trainers), "index.html")
+    page.write_text(text, encoding="utf-8")
+    for name in SITE_FORMS:
+        path = ROOT / name
+        text = path.read_text(encoding="utf-8")
+        text, n = re.subn(r'(<form id="site-lead"[^>]*\bdata-turnstile=")[^"]*"', rf'\g<1>{esc(TURNSTILE_SITE_KEY)}"', text)
+        if n != 1:
+            raise SystemExit(f"{name}: expected one site-lead form")
+        path.write_text(text, encoding="utf-8")
 
 
 def main() -> int:
     data = json.loads(DATA.read_text())
     active = sorted((t for t in data["trainers"] if t.get("active")), key=lambda t: t.get("order", 99))
-    (ROOT / "trainers.html").write_text(board_page(active))
+    build_landing(active)
+    (ROOT / "trainers.html").write_text(board_redirect())
     (ROOT / "t").mkdir(exist_ok=True)
     for t in active:
         clean_jpeg(ROOT / "trainers" / t["photo"])
@@ -825,7 +858,7 @@ def main() -> int:
             if path.exists():
                 path.unlink()
                 removed.append(str(path.relative_to(ROOT)))
-    print(f"built trainers.html + {len(active)} profile(s)")
+    print(f"built landing tiles (index.html) + {len(active)} profile(s); trainers.html redirects to the landing")
     if removed:
         print("removed (inactive): " + ", ".join(removed))
     return 0

@@ -265,8 +265,8 @@
     }
     if (foot) {
       foot.textContent = stamp
-        ? ("Submitted on " + stamp.label + " · © 2026 memtoria.com")
-        : "© 2026 memtoria.com";
+        ? ("Submitted on " + stamp.label + " · © 2026 Memtoria Tech Inc.")
+        : "© 2026 Memtoria Tech Inc.";
     }
   }
 
