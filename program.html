@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MemtoFit · Program</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=7" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7" sizes="180x180">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MemtoFit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+try {
+  try { localStorage.removeItem("memtofit-installed"); } catch (err) {}
+  var standalone = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone;
+  var fromApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search || "");
+  var hasSlot = /(?:^|[?&])s=/.test(location.search || "");
+  if (standalone || fromApp) document.documentElement.classList.add("memtofit-app");
+  if (standalone || fromApp || hasSlot) {
+    document.documentElement.classList.add("memtofit-hold");
+    try {
+      var prev = Number(sessionStorage.getItem("memtofit-transfer") || 0);
+      var age = Date.now() - prev;
+      if (!prev || age < 0 || age > 15000) sessionStorage.setItem("memtofit-transfer", String(Date.now()));
+    } catch (err) {}
+  }
+} catch (e) {}
+</script>
+<meta name="description" content="Your personalized MemtoFit gym program.">
+<link rel="canonical" href="https://memtofit.com/program.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MemtoFit">
+<meta property="og:url" content="https://memtofit.com/program.html">
+<meta property="og:title" content="MemtoFit · Program">
+<meta property="og:description" content="Your personalized MemtoFit gym program.">
+<meta property="og:image" content="https://memtofit.com/og-image.jpg?v=2">
+<meta property="og:image:secure_url" content="https://memtofit.com/og-image.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MemtoFit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MemtoFit · Program">
+<meta name="twitter:description" content="Your personalized MemtoFit gym program.">
+<meta name="twitter:image" content="https://memtofit.com/og-image.jpg?v=2">
+<style>
+  :root {
+    --raft-bg: #2C4A27;
+    --raft-bg-inv: #181F17;
+    --raft-accent: #FAAF58;
+    --raft-fg: #F2F2F2;
+    --paper: #f7f4ee;
+    --ink: #181F17;
+    --muted: #4a5a48;
+    --line: #d4d0c6;
+    --tap: 2.75rem;
+  }
+  * { box-sizing: border-box; }
+  .push-bar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    display: flex; align-items: center; gap: 0.6rem; max-width: 34rem; margin: 0 auto; padding: 0.65rem 0.7rem 0.65rem 0.95rem;
+    border-radius: 14px; background: var(--raft-bg); color: var(--raft-fg); font-size: 0.88rem; line-height: 1.35;
+    box-shadow: 0 10px 28px #181F1733; }
+  .push-bar span { flex: 1; }
+  .push-bar .push-on { flex: none; min-height: 2.2rem; padding: 0 0.9rem; border: 0; border-radius: 999px; background: var(--raft-accent);
+    color: var(--ink); font: inherit; font-weight: 750; cursor: pointer; }
+  .push-bar .push-x { flex: none; width: 2.2rem; height: 2.2rem; border: 0; background: none; color: var(--raft-fg); font-size: 1.4rem;
+    line-height: 1; cursor: pointer; opacity: 0.8; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .hero {
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    padding: 1.35rem 1.1rem 1.5rem;
+    text-align: center;
+  }
+  a.brand {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    margin: 0 auto;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--raft-accent);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .hero h1 {
+    margin: 0.7rem 0 0.35rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--raft-fg);
+  }
+  .hero .sub {
+    margin: 0 auto;
+    max-width: 28rem;
+    color: var(--raft-fg);
+    opacity: 0.88;
+    font-size: 0.95rem;
+  }
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 1rem 0.9rem 1rem; }
+  iframe {
+    display: block;
+    width: 100%;
+    min-height: 12rem;
+    border: 0;
+    background: #fff;
+  }
+  body.plan-doc { display: block; min-height: 0; background: #F7F6F1; }
+  body.plan-doc .hero { display: none; }
+  body.plan-doc .wrap { max-width: none; padding: 0; }
+  body.plan-doc .site-foot { display: none; }
+  body.plan-doc iframe.full {
+    height: 100dvh;
+    min-height: 100dvh;
+    background: #F7F6F1;
+  }
+  .status { margin: 0.75rem 0 0; text-align: center; color: var(--muted); font-size: 0.92rem; }
+  .status.bad { color: #b42318; }
+  .site-foot {
+    margin-top: auto;
+    padding: 0.6rem 0.9rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .site-foot p { margin: 0; }
+  .site-foot a { color: inherit; }
+  html.memtofit-app #install-card { display: none !important; }
+  #transfer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    padding: 1.5rem;
+    background: #2C4A27;
+    color: #F2F2F2;
+    text-align: center;
+  }
+  html.memtofit-hold #transfer { display: flex; }
+  html.memtofit-hold,
+  html.memtofit-hold body { background: #2C4A27; }
+  html.memtofit-hold body { visibility: hidden; }
+  html.memtofit-hold #transfer,
+  html.memtofit-hold #name-gate { visibility: visible; }
+  .transfer-mark { position: relative; width: 9rem; height: 9rem; }
+  .transfer-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .transfer-mark .orbit { animation: transfer-spin 2.4s linear infinite; }
+  .transfer-copy {
+    margin: 0;
+    max-width: 16rem;
+    font: 600 1.2rem/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @keyframes transfer-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .transfer-mark .orbit { animation: none; }
+  }
+  .brand-badge{width:1.5em;height:1.5em;flex:none;display:block}
+</style>
+</head>
+<body>
+<div id="transfer" role="status" aria-live="polite">
+  <div class="transfer-mark" aria-hidden="true">
+    <svg class="orbit" viewBox="0 0 64 64" fill="none">
+      <g stroke="#D7E8CC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 15.6A20 20 0 0 1 52 32"/>
+        <path d="M48 27 52 32 56 27"/>
+        <path d="M43.5 48.4A20 20 0 0 1 12 32"/>
+        <path d="M16 37 12 32 8 37"/>
+      </g>
+    </svg>
+    <svg class="bell" viewBox="0 0 64 64" fill="none">
+      <g stroke="#FAAF58" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 32H41"/>
+        <path d="M23 26V38"/>
+        <path d="M19 28V36"/>
+        <path d="M41 26V38"/>
+        <path d="M45 28V36"/>
+      </g>
+    </svg>
+  </div>
+  <p class="transfer-copy">Taking you to today's workout…</p>
+</div>
+<header class="hero">
+  <a class="brand" id="home-link" href="./"><img class="brand-badge" src="memtofit-small-orange.svg?v=1" alt="" width="28" height="28">MemtoFit</a>
+  <h1>Program</h1>
+  <p class="sub" id="need-link" hidden>This page needs your personal link. Open the link we sent you.</p>
+  <p class="sub" id="later" hidden>Your program will appear here after your trainer creates it. <a id="later-home" href="./">Back to home</a></p>
+</header>
+<main class="wrap" id="app" hidden>
+  <iframe id="plan-frame" title="Program"></iframe>
+  <p class="status" id="plan-status" hidden></p>
+</main>
+<footer class="site-foot"><p>© 2026 Memtoria Tech Inc.</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
+<script src="config.js?v=5"></script>
+<script src="auth.js?v=2"></script>
+<script src="gate.js?v=7"></script>
+<script src="crypto.js?v=6"></script>
+<script src="slot.js?v=10"></script>
+<script src="install.js?v=10"></script>
+<script src="followups.js?v=5"></script>
+<script src="program.js?v=27"></script>
+</body>
+</html>

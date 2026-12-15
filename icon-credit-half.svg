@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Half credit: left half orange, right half green -->
+  <path d="M32 4a28 28 0 0 0 0 56Z" fill="#FAAF58"></path>
+  <path d="M32 4a28 28 0 0 1 0 56Z" fill="#2C4A27"></path>
+</svg>
