@@ -10,6 +10,8 @@
   var token = friend ? raw.slice(2) : raw;
   var $ = function (id) { return document.getElementById(id); };
   var PICK_KEY = "memtofit-join-pick-" + token.slice(0, 12);
+  /* Set when they tap Accept before they have a login: back from sign-up, the invite is accepted without a second tap. */
+  var GO_KEY = "memtofit-join-go-" + token.slice(0, 12);
 
   function note(title, body, home) {
     $("loading").hidden = true;
@@ -22,10 +24,15 @@
 
   function normalize(v) { return String(v || "").toLowerCase().replace(/\s+/g, ""); }
 
-  function open(slot, name) {
+  /* A just-accepted invite opens the intake form (training profile); an invite accepted earlier opens their home. */
+  function open(slot, name, intake) {
     try { localStorage.setItem("memtofit-slot-" + slot, normalize(name)); } catch (e) {}
-    try { sessionStorage.removeItem(PICK_KEY); } catch (e) {}
-    location.replace("./?s=" + encodeURIComponent(slot));
+    try { sessionStorage.removeItem(PICK_KEY); sessionStorage.removeItem(GO_KEY); } catch (e) {}
+    location.replace((intake ? "questionnaire.html?s=" : "./?s=") + encodeURIComponent(slot));
+  }
+
+  function wantsGo() {
+    try { return sessionStorage.getItem(GO_KEY) === "1"; } catch (e) { return false; }
   }
 
   function words(err, sender) {
@@ -81,9 +88,10 @@
       $("who").hidden = false;
       $("other").hidden = false;
     }
-    go.addEventListener("click", function () {
+    function accept() {
       var next = "/join.html#" + (friend ? "f." : "") + token;
       if (!A.has("student")) {
+        try { sessionStorage.setItem(GO_KEY, "1"); } catch (e) {}
         location.href = "account.html?for=student&step=signup&next=" + encodeURIComponent(next);
         return;
       }
@@ -93,19 +101,24 @@
       var call = friend
         ? A.rpc("student", "friend_invite_accept", { p_token: token, p_with_trainer: !!(pick && pick.checked) })
         : A.rpc("student", "invite_accept", { p_token: token });
-      call.then(function (r) { open(r.slot, r.name); }, function (err) {
+      call.then(function (r) { open(r.slot, r.name, true); }, function (err) {
         if (err && (err.login || err.status === 401)) {
           A.forget("student");
           location.href = "account.html?for=student&next=" + encodeURIComponent(next);
           return;
         }
+        try { sessionStorage.removeItem(GO_KEY); } catch (e) {}
         go.disabled = false;
         go.textContent = label;
         $("err").textContent = words(err, sender);
         $("err").hidden = false;
       });
-    });
+    }
+    go.addEventListener("click", accept);
+    /* Back from creating their account after tapping Accept: finish the accept for them. */
+    if (A.has("student") && wantsGo()) accept();
     $("other").addEventListener("click", function () {
+      try { sessionStorage.removeItem(GO_KEY); } catch (e) {}
       A.signOut("student", "local").then(function () { location.reload(); });
     });
   }, function (err) {
