@@ -122,6 +122,7 @@
     var n = (a.log && a.log.notes) || 0;
     if (n) out.push('<span class="tag ' + (a.week1_passed ? "hot" : "warn") + '">' + n + " note" + (n > 1 ? "s" : "") +
       (a.week1_passed ? " · after week 1" : "") + "</span>");
+    if (a.notes_new) out.push('<span class="tag hot">' + a.notes_new + " new student note" + (a.notes_new > 1 ? "s" : "") + "</span>");
     if (a.voice_editing) out.push('<span class="tag">' + a.voice_editing + " voice to send</span>");
     if (a.comment_drafts) out.push('<span class="tag">' + a.comment_drafts + " unsent comment" + (a.comment_drafts > 1 ? "s" : "") + "</span>");
     if (a.voice_unread) out.push('<span class="tag soft">' + a.voice_unread + " voice not seen yet</span>");

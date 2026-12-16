@@ -9,6 +9,8 @@
   var S = null;            // trainer_student payload
   var current = null;      // decrypted current program copy
   var archived = {};       // program id -> decrypted copy
+  var noteReads = null;    // day key -> when this trainer last saw that student note (null: backend has no read marks)
+  var noteMarked = {};     // day keys already marked as seen on this visit
 
   document.getElementById("signout").addEventListener("click", function () { C.signOut(); });
 
@@ -354,6 +356,42 @@
         '<button class="chip" type="button" data-c="video" data-tip="Add a YouTube link showing how to do it">Video link</button></div>' : "") + "</div>";
   }
 
+  /* Student day notes: "New" until this trainer has seen the note's latest text. */
+  function noteAt(note) {
+    var t = note && typeof note === "object" && note.at ? Date.parse(note.at) : NaN;
+    return isNaN(t) ? null : t;
+  }
+
+  function noteIsNew(key, note) {
+    if (!noteReads) return false;
+    var seen = noteReads[key] ? Date.parse(noteReads[key]) : NaN;
+    if (isNaN(seen)) return true;
+    var at = noteAt(note);
+    return at != null && at > seen;
+  }
+
+  function loadNoteReads() {
+    return C.call("trainer_notes_seen", { p_handle: handle, p_keys: [] }).then(function (res) {
+      noteReads = res && res.reads && typeof res.reads === "object" ? res.reads : {};
+    }, function () { noteReads = null; });
+  }
+
+  // Marks the new notes now on screen as seen (once per visit); they keep their "New" tag until the page reloads.
+  function markNotesSeen(copy, prog) {
+    if (!noteReads || !S || !S.current || prog.id !== S.current.id) return;
+    var notes = S.notes || {}, keys = [];
+    (copy.days || []).forEach(function (d) {
+      var note = notes[d.key];
+      var text = note && typeof note === "object" ? note.v : note;
+      if (String(text == null ? "" : text).trim() && noteIsNew(d.key, note) && !noteMarked[d.key]) keys.push(d.key);
+    });
+    if (!keys.length) return;
+    keys.forEach(function (k) { noteMarked[k] = 1; });
+    C.call("trainer_notes_seen", { p_handle: handle, p_keys: keys }).catch(function () {
+      keys.forEach(function (k) { delete noteMarked[k]; });
+    });
+  }
+
   function programHtml(copy, prog, canEdit) {
     var notes = S.notes || {};
     var days = copy.days.map(function (d) {
@@ -366,7 +404,8 @@
         (canEdit ? '<button class="chip" type="button" data-c="day" data-tip="Ask for different muscle groups on this day">Muscle groups</button>' : "") + "</header>" +
         '<div class="daycm" style="padding:0 .9rem">' + commentsFor(prog.id, "day", dayRef).map(commentHtml).join("") + "</div>" +
         '<div class="rows">' + rows + "</div>" +
-        (noteText ? '<div class="snote"><b>Student note</b> · ' + esc(C.fmtDate(note.at, false)) + "<br>" + esc(noteText) + "</div>" : "") +
+        (noteText ? '<div class="snote"><b>Student note</b> · ' + esc(C.fmtDate(note.at, false)) +
+          (noteIsNew(d.key, note) ? ' <span class="tag hot">New</span>' : "") + "<br>" + esc(noteText) + "</div>" : "") +
         "</article>";
     }).join("");
     var extras = (copy.extras || []).length ? '<article class="extras card day" data-ref="extras" data-label="Rest-day extras">' +
@@ -418,6 +457,7 @@
       var canEdit = editable(prog);
       box.innerHTML = programHtml(current, prog, canEdit);
       wireProgram(box, current, prog, canEdit, function () { draw(); updateCount(); });
+      markNotesSeen(current, prog);
     }
     if (current) { draw(); return; }
     box.innerHTML = '<p class="loading">Opening the program…</p>';
@@ -1078,8 +1118,8 @@
     document.getElementById("home").href = C.link("coach.html");
     document.getElementById("back").href = C.link("coach.html") + "#students";
     if (!/^[0-9a-f-]{36}$/i.test(handle)) { app.innerHTML = '<p class="empty">Open a student from your list.</p>'; return; }
-    return C.call("trainer_student", { p_handle: handle }).then(function (data) {
-      S = data;
+    return Promise.all([C.call("trainer_student", { p_handle: handle }), loadNoteReads()]).then(function (r) {
+      S = r[0];
       if (!location.hash) location.hash = S.status === "intake" ? "intake" : S.status === "pending" || S.status === "review" ? "program" : "program";
       render();
       window.addEventListener("hashchange", route);

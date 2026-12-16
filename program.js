@@ -310,6 +310,7 @@
 
   /* ───────── trainer voice notes + push (docs/trainer-voice-plan.md §3–4) ───────── */
 
+  var dayReads = {};               // day note key -> { at, by }: latest read by the student's current trainer
   var voiceKnown = false;          // true once student_trainer_notes answered (seen/played marks are real)
   var openVoice = /(?:^|[?&])open=voice(?:&|$)/.test(location.search || "");
   var pushNow = "unknown";
@@ -361,7 +362,9 @@
       if (!res || !Array.isArray(res.notes)) return;
       voiceKnown = true;
       trainerNotes = asTrainerNotes(res.notes, true).map(function (n) { n.photo = photos[n.trainer_slug] || ""; return n; });
+      dayReads = res.day_reads && typeof res.day_reads === "object" && !Array.isArray(res.day_reads) ? res.day_reads : {};
       sendVoice();
+      sendSeen();
     }).catch(function () {});
   }
 
@@ -371,6 +374,27 @@
     var open = openVoice && voiceKnown;
     win.postMessage({ type: "memtofit-voice", notes: trainerNotes, push: pushNow, open: open }, "*");
     if (open) openVoice = false;
+  }
+
+  /* "Seen by <trainer>" under a day note: only while the trainer's read is newer than the note's latest text. */
+  function seenNotes() {
+    var out = {};
+    Object.keys(dayReads || {}).forEach(function (key) {
+      var r = dayReads[key], note = state.days && state.days[key];
+      if (!r || typeof r !== "object" || !note) return;
+      var text = typeof note === "object" ? note.v : note;
+      if (!String(text == null ? "" : text).trim()) return;
+      var read = Date.parse(r.at), wrote = typeof note === "object" && note.at ? Date.parse(note.at) : NaN;
+      if (isNaN(read) || (!isNaN(wrote) && wrote > read)) return;
+      out[key] = { by: r.by ? String(r.by).slice(0, 60) : "", at: String(r.at) };
+    });
+    return out;
+  }
+
+  function sendSeen() {
+    var win = frame.contentWindow;
+    if (!win) return;
+    win.postMessage({ type: "memtofit-note-seen", seen: seenNotes() }, "*");
   }
 
   function markNotes(ids, what) {
@@ -482,6 +506,54 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && voiceKnown && Date.now() - voiceAt > 60000) refreshVoice();
   });
+
+  /* Runs inside the stored program, added by preparePlan (no program is rebuilt). Under each day note it shows
+     "Seen by <trainer> · <date>" for the notes the parent page says the trainer has read; typing hides it. */
+  function seenUi() {
+    if (window.__memtofitSeen) return;
+    window.__memtofitSeen = true;
+    var seen = {};
+    function fmt(raw) {
+      var d = new Date(raw);
+      if (isNaN(d.getTime())) return "";
+      try { return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch (e) { return String(raw).slice(0, 10); }
+    }
+    function labelFor(note) {
+      var next = note.nextElementSibling;
+      while (next && next.classList.contains("day-note-view")) next = next.nextElementSibling;
+      return next && next.classList.contains("mnr-seen") ? next : null;
+    }
+    function paint() {
+      Array.prototype.forEach.call(document.querySelectorAll("textarea.day-note[data-day]"), function (note) {
+        var key = note.getAttribute("data-day"), hit = seen[key], label = labelFor(note);
+        if (!hit || !String(note.value || "").trim()) { if (label) label.remove(); return; }
+        if (!label) {
+          label = document.createElement("p");
+          label.className = "mnr-seen";
+          var after = note;
+          while (after.nextElementSibling && after.nextElementSibling.classList.contains("day-note-view")) after = after.nextElementSibling;
+          after.insertAdjacentElement("afterend", label);
+        }
+        var when = fmt(hit.at);
+        label.textContent = "✓ Seen by " + (hit.by || "your trainer") + (when ? " · " + when : "");
+      });
+    }
+    document.addEventListener("input", function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains("day-note")) return;
+      delete seen[t.getAttribute("data-day")];
+      var label = labelFor(t);
+      if (label) label.remove();
+    });
+    window.addEventListener("message", function (e) {
+      if (e.source !== window.parent) return;
+      var msg = e.data || {};
+      if (msg.type !== "memtofit-note-seen") return;
+      seen = msg.seen && typeof msg.seen === "object" ? msg.seen : {};
+      paint();
+    });
+    try { window.parent.postMessage({ type: "memtofit-seen-ready" }, "*"); } catch (e) {}
+  }
 
   /* Runs inside the stored program, added by preparePlan (no program is rebuilt). Takes over the note button under
      the trainer's name: glows while a note is unread; the list shows the trainer's photo, highlights unread notes and
@@ -735,6 +807,7 @@
     clearSession = false;
     sendTrainer();
     sendVoice();
+    sendSeen();
   }
 
   function onMessage(e) {
@@ -745,7 +818,8 @@
       writePlace(msg.week, msg.day);
     }
     if (msg.type === "memtofit-save-load") putLoad(msg.key, String(msg.value || "").trim(), msg.kind, msg.unit);
-    if (msg.type === "memtofit-save-day") put(state.days, msg.key, String(msg.value || "").trim());
+    if (msg.type === "memtofit-save-day") { put(state.days, msg.key, String(msg.value || "").trim()); sendSeen(); }
+    if (msg.type === "memtofit-seen-ready") sendSeen();
     if (msg.type === "memtofit-save-active") putActive(msg.active);
     if (msg.type === "memtofit-voice-ready") sendVoice();
     if (msg.type === "memtofit-voice-read" && Array.isArray(msg.ids)) markNotes(msg.ids, "read");
@@ -774,6 +848,11 @@
     if (html.indexOf("mvn-btn") === -1 && html.indexOf("</body>") !== -1) {
       var voice = "<style>" + VOICE_CSS + "</style><script>(" + voiceUi.toString() + ")();<\/script>";
       html = html.replace("</body>", function () { return voice + "</body>"; });
+    }
+    if (html.indexOf("mnr-seen{") === -1 && html.indexOf("</body>") !== -1) {
+      var seenCss = ".mnr-seen{margin:6px 2px 0;color:#3F7A3A;font-size:12px;font-weight:700;line-height:1.35}";
+      var seenJs = "<style>" + seenCss + "</style><script>(" + seenUi.toString() + ")();<\/script>";
+      html = html.replace("</body>", function () { return seenJs + "</body>"; });
     }
     return html;
   }
