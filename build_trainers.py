@@ -757,7 +757,7 @@ def board_redirect() -> str:
 <meta property="og:site_name" content="MemtoFit">
 <meta property="og:url" content="{SITE}/">
 <meta property="og:title" content="MemtoFit · Train with expert coaches">
-<meta property="og:image" content="{SITE}/og-image.jpg?v=2">
+<meta property="og:image" content="{SITE}/og-image.jpg?v=3">
 <meta http-equiv="refresh" content="0; url=./">
 </head><body><p><a href="./">Our trainers</a></p></body></html>
 """
