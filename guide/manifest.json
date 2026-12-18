@@ -1,0 +1,13 @@
+{
+ "v": {
+  "student": 1,
+  "trainer": 1
+ },
+ "files": {
+  "student.en": "student.en.e9769413b9cd20d8.bin",
+  "trainer.en": "trainer.en.fb55d5eb323e6ede.bin",
+  "trainer.fa": "trainer.fa.4611cee4c02cf961.bin",
+  "public.en": "pub/start.en.46c8bdab9da087b7.json",
+  "public.fa": "pub/start.fa.37ff8c023e86e2a6.json"
+ }
+}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://khtrqakkjrbpzvlnrctb.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>MemtoFit · Log in</title>
+<link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
+<style>
+  :root { --ink: #181F17; --green: #2C4A27; --accent: #FAAF58; --paper: #f7f4ee; --line: #c9c4b8; --bad: #b42318; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #ece7dc; color: var(--ink); font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: var(--green); color: #F2F2F2; padding: .9rem 1.1rem; }
+  header { position: relative; display: flex; justify-content: center; align-items: center; min-height: 3.6rem; }
+  .acct-home, .acct-help { position: absolute; top: 50%; transform: translateY(-50%); }
+  .acct-home { left: 1.1rem; } .acct-help { right: 1.1rem; }
+  .acct-help, .acct-home { font-weight: 600 !important; opacity: .92; min-height: 2.75rem; }
+  header a { color: inherit; text-decoration: none; font-weight: 700; letter-spacing: .01em; display: inline-flex; align-items: center; gap: .55rem; }
+  .brand-badge{width:1.5em;height:1.5em;flex:none;display:block}
+  main { width: min(26rem, 100% - 2rem); margin: 1.6rem auto 2.5rem; }
+  section { background: var(--paper); border-radius: .9rem; padding: 1.3rem 1.15rem 1.2rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  section[hidden] { display: none; }
+  h1 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.25; }
+  p { margin: .4rem 0; }
+  .muted { color: #4b5249; font-size: .92rem; }
+  label { display: block; margin: .8rem 0 .25rem; font-weight: 600; font-size: .93rem; }
+  input { width: 100%; min-height: 2.8rem; padding: .62rem .75rem; border: 1.5px solid var(--line); border-radius: .6rem; background: #fffdf8; font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input.code { font: 700 1.35rem/1 ui-monospace, monospace; letter-spacing: .35em; text-align: center; }
+  button { width: 100%; min-height: 2.8rem; margin-top: 1rem; border: 0; border-radius: .7rem; background: var(--green); color: #F2F2F2; font: 600 .98rem/1 system-ui, sans-serif; cursor: pointer; }
+  button.alt { background: #e3ddd0; color: var(--ink); }
+  button:disabled { opacity: .6; cursor: default; }
+  button.link { width: auto; min-height: 0; margin: 0; padding: 0; background: none; color: var(--green); font: 600 .93rem/1.5 system-ui, sans-serif; text-decoration: underline; }
+  button.link:disabled { color: #4b5249; text-decoration: none; opacity: 1; }
+  .links { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin-top: .9rem; font-size: .93rem; }
+  .links a, a.link { color: var(--green); font-weight: 600; }
+  .err { color: var(--bad); font-weight: 600; }
+  .ok { color: var(--green); font-weight: 600; }
+  .ts:empty { display: none; }
+  .ts { margin-top: .8rem; }
+  .qr { display: block; width: 12rem; height: 12rem; margin: .8rem auto; background: #fff; padding: .4rem; border-radius: .4rem; }
+  .secret { font: 600 .9rem/1.4 ui-monospace, monospace; word-break: break-all; background: #fffdf8; padding: .5rem; border-radius: .4rem; border: 1px dashed var(--line); }
+  .lock { font-size: .9rem; margin-top: .7rem; padding: .6rem .7rem; background: #fffdf8; border-radius: .55rem; border: 1px solid var(--line); }
+  footer { text-align: center; font-size: .85rem; color: #4b5249; padding-bottom: 1.5rem; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header><a class="home-link-top acct-home" href="./">Home</a><a class="help-link acct-help" data-help="auto" href="guide.html">Help</a><a href="./" id="brand"><img class="brand-badge" src="memtofit-small-alt.svg?v=1" alt="" width="28" height="28">MemtoFit</a></header>
+<main>
+  <p class="err" id="fatal" hidden></p>
+
+  <section data-screen="login" hidden>
+    <h1 data-t="login-title">Log in</h1>
+    <p class="muted" data-t="login-why"></p>
+    <form novalidate>
+      <label for="li-email">Email</label>
+      <input id="li-email" name="email" type="email" autocomplete="username" required>
+      <label for="li-pass">Password</label>
+      <input id="li-pass" name="password" type="password" autocomplete="current-password" required>
+      <div class="ts"></div>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Logging in…">Log in</button>
+    </form>
+    <div class="links"><a href="#" data-go="signup" data-only="student trainer">Create an account</a><a href="#" data-go="recover">Forgot password?</a></div>
+  </section>
+
+  <section data-screen="signup" hidden>
+    <h1>Create an account</h1>
+    <p class="muted" data-t="signup-why">Use an email you can access. We’ll send a 6-digit code to confirm it.</p>
+    <form novalidate>
+      <label for="su-email">Email</label>
+      <input id="su-email" name="email" type="email" autocomplete="username" required>
+      <label for="su-pass">Password (at least 8 characters)</label>
+      <input id="su-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="su-pass2">Confirm password</label>
+      <input id="su-pass2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="ts"></div>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Creating account…">Create account</button>
+    </form>
+    <div class="links"><a href="#" data-go="login">I already have an account</a></div>
+  </section>
+
+  <section data-screen="code" hidden>
+    <h1>Check your email</h1>
+    <p>We sent a 6-digit code to <b data-t="email"></b>.</p>
+    <p class="muted" data-t="maybe" hidden></p>
+    <p class="muted">Can’t find it? Check your spam folder or send a new code.</p>
+    <form novalidate>
+      <label for="cd-code">Code</label>
+      <input id="cd-code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+      <div class="ts"></div>
+      <p class="err" hidden></p>
+      <p class="ok" data-t="sent" hidden>A new code has been sent. Check your email.</p>
+      <button type="submit" data-busy="Checking code…">Verify code</button>
+    </form>
+    <div class="links"><button type="button" class="link" data-act="resend">Send a new code</button><a href="#" data-go="back">Use a different email</a></div>
+  </section>
+
+  <section data-screen="recover" hidden>
+    <h1>Reset your password</h1>
+    <p class="muted">We’ll email you a 6-digit code. Your photos stay safe: they don’t depend on your password.</p>
+    <form novalidate>
+      <label for="rc-email">Email</label>
+      <input id="rc-email" name="email" type="email" autocomplete="username" required>
+      <div class="ts"></div>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Sending code…">Send code</button>
+    </form>
+    <div class="links"><a href="#" data-go="login">Back to log in</a></div>
+  </section>
+
+  <section data-screen="newpass" hidden>
+    <h1>Choose a new password</h1>
+    <form novalidate>
+      <label for="np-pass">New password (at least 8 characters)</label>
+      <input id="np-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="np-pass2">Confirm new password</label>
+      <input id="np-pass2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Saving password…">Save password</button>
+    </form>
+  </section>
+
+  <section data-screen="unlock" hidden>
+    <h1>Unlock your photos</h1>
+    <p>To unlock your progress photos, we’ll send a 6-digit code to <b data-t="email"></b>. Your photos will stay unlocked on this device for 7 days.</p>
+    <form novalidate>
+      <div class="ts"></div>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Sending code…">Email me a code</button>
+    </form>
+  </section>
+
+  <section data-screen="name" hidden>
+    <h1>One more step</h1>
+    <p>Enter the name you use with your personal link. We’ll connect your account to that link.</p>
+    <form novalidate>
+      <label for="nm-name">Name</label>
+      <input id="nm-name" name="name" type="text" autocomplete="name" required>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Connecting…">Connect account</button>
+    </form>
+  </section>
+
+  <section data-screen="totp" hidden>
+    <h1>Authenticator code</h1>
+    <div data-t="totp-setup" hidden>
+      <p>Scan this with your authenticator app (or type the key), then enter the 6-digit code it shows.</p>
+      <img class="qr" alt="Authenticator QR code" data-t="qr">
+      <p class="secret" data-t="secret"></p>
+    </div>
+    <p data-t="totp-ask" hidden>Open your authenticator app and type the 6-digit MemtoFit code.</p>
+    <form novalidate>
+      <label for="tp-code">Code</label>
+      <input id="tp-code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <p class="err" hidden></p>
+      <button type="submit" data-busy="Checking code…">Continue</button>
+    </form>
+  </section>
+
+  <section data-screen="admin" hidden>
+    <h1>Admin session ready</h1>
+    <p>Signed in as <b data-t="email"></b> with your authenticator.</p>
+    <p>To use it in the terminal: press the button, then run <code>python3 admin_auth.py import</code> in your own terminal and paste. This browser then forgets the session.</p>
+    <p class="muted">Never paste it into a chat or give it to an AI agent.</p>
+    <button type="button" data-act="export">Copy session for the terminal</button>
+    <p class="ok" data-t="exported" hidden>Copied. Paste it into <code>python3 admin_auth.py import</code> now. This browser no longer holds it.</p>
+    <button type="button" class="alt" data-act="signout">Sign out</button>
+  </section>
+
+  <section data-screen="done" hidden>
+    <h1>Your account</h1>
+    <p>Signed in as <b data-t="email"></b>.</p>
+    <p class="lock" data-t="lock"></p>
+    <p class="ok" data-t="done-msg" hidden></p>
+    <button type="button" data-act="continue" hidden>Continue</button>
+    <button type="button" class="alt" data-act="export" data-t="export" hidden>Copy session for the terminal</button>
+    <p class="ok" data-t="exported" hidden>Copied. This browser no longer holds that session.</p>
+    <button type="button" class="alt" data-act="password">Change password</button>
+    <button type="button" class="alt" data-act="signout">Sign out on this device</button>
+    <button type="button" class="alt" data-act="signout-all">Sign out on all devices</button>
+    <p class="muted" style="margin-top:1rem">To change your email, contact MemtoFit.</p>
+  </section>
+
+  <section data-screen="msg" hidden>
+    <h1 data-t="msg-title">Something is not right</h1>
+    <p data-t="msg-body"></p>
+    <button type="button" class="alt" data-act="signout">Sign out</button>
+  </section>
+</main>
+<footer>© 2026 Memtoria Tech Inc. · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+<script src="config.js?v=5"></script>
+<script src="auth.js?v=2"></script>
+<script src="account.js?v=9"></script>
+<script src="help.js?v=1"></script>
+</body>
+</html>
