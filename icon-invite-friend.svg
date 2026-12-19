@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Invite a friend</title>
+  <circle cx="20" cy="23" r="8" stroke="#2C4A27" stroke-width="3.2"/>
+  <path d="M4 55c0-10 6-16 16-16s16 6 16 16" stroke="#2C4A27" stroke-width="3.2"/>
+  <circle cx="45" cy="29" r="6.5" stroke="#FAAF58" stroke-width="3.2" stroke-dasharray="3.6 3.6"/>
+  <path d="M40 43.5c1.5-.9 3.2-1.4 5-1.4 7 0 12 4.8 12 12.9" stroke="#FAAF58" stroke-width="3.2" stroke-dasharray="3.6 4"/>
+  <circle cx="52" cy="13" r="8.5" fill="#FAAF58"/>
+  <path d="M52 8.8v8.4M47.8 13h8.4" stroke="#2C4A27" stroke-width="2.6"/>
+</svg>
