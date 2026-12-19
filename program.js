@@ -728,6 +728,18 @@
     tell({ type: "memtofit-voice-ready" });
   }
 
+  /* Bigger text on the program (2026-12-19). Injected so every published program gets it, none is rebuilt.
+     Phone sizes: exercise 16px, sets 15px, nothing a student reads mid-workout under 13px; inputs 16px so iPhone does not zoom.
+     The green header is left as it is, since bigger text there squeezes the trainer card. */
+  var TEXT_SIZE_CSS = "/*mtf-text-size*/.days button{font-size:14px}.days small{font-size:11px}.eyebrow{font-size:12px}.focus{font-size:14px}" +
+    ".table-wrap thead th{font-size:12px}.table-wrap tbody th{font-size:17px}.table-wrap tbody td{font-size:16px}.hint{font-size:13px}" +
+    ".day-note-wrap span{font-size:12px}.day-note-wrap small{font-size:14px}.day-note,.day-note-view{font-size:16px}" +
+    ".load{width:5rem;height:30px;font-size:16px;line-height:28px}" +
+    ".note-pop{font-size:15px}.note-pop h3{font-size:15px}.note-pop table,.note-pop th,.note-pop td{font-size:14px}.note-pop thead th{font-size:11px}" +
+    ".trainer-note-text{font-size:16px}.trainer-note-date{font-size:12px}.switch-program,.activate-day{font-size:13px}" +
+    "@media(max-width:420px){.days button{font-size:14px}.table-wrap tbody th{font-size:16px}.table-wrap tbody td{font-size:15px}" +
+    ".switch-program,.activate-day{font-size:13px}.load{width:4.6rem}}";
+
   var VOICE_CSS = ".mvn-btn{display:inline-flex;align-items:center;gap:6px;margin:5px 0 3px;padding:4px 11px;border:1px solid #FAAF5899;" +
     "border-radius:999px;background:#ffffff14;color:#FAAF58;font:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer}" +
     ".mvn-btn[hidden]{display:none}.mvn-btn:hover{background:#FAAF5826}.mvn-btn svg{display:block}" +
@@ -840,6 +852,9 @@
       var foot = '<footer class="site-foot"><p>© 2026 Memtoria Tech Inc.</p></footer>';
       if (html.indexOf("</style>") !== -1) html = html.replace("</style>", css + "</style>");
       html = html.replace("</body>", foot + "</body>");
+    }
+    if (html.indexOf("/*mtf-text-size*/") === -1 && html.indexOf("</style>") !== -1) {
+      html = html.replace("</style>", function () { return TEXT_SIZE_CSS + "</style>"; });
     }
     if (html.indexOf("privacy.html") === -1) {
       var legal = '<p style="margin-top:2px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> · ' +
