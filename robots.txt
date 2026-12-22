@@ -1,0 +1,59 @@
+# memtofit.com
+# Search engines list the home page only. They may read How it works, Pricing, Privacy, Terms and the trainer
+# profiles, which carry noindex, so they leave them out of results instead of listing a bare address.
+# Personal pages (programs, check-ins, training profiles, the trainer portal) are closed to every crawler.
+# AI working for one person (in their browser, or fetching a page they asked about) is welcome: it sees only what
+# that person could see, and a program opens only with its personal link and the person's name.
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+Allow: /$
+Allow: /how-it-works.html
+Allow: /pricing.html
+Allow: /privacy.html
+Allow: /terms.html
+Allow: /t/
+Allow: /trainers/img/
+Allow: /*.css
+Allow: /*.png
+Allow: /*.svg
+Allow: /og-image.jpg
+Disallow: /
+
+# Link previews when someone shares a MemtoFit link in a chat or social app. They do not index anything.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: TelegramBot
+User-agent: WhatsApp
+User-agent: Discordbot
+Allow: /
+
+# AI assistants fetching a page because a person asked them to. They do not crawl or train.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Allow: /
+
+# AI training and AI search crawlers: nothing (also covered by the last group).
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Amazonbot
+Disallow: /
+
+# Everyone else.
+User-agent: *
+Disallow: /

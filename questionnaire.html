@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://khtrqakkjrbpzvlnrctb.supabase.co; media-src 'self' blob: https://khtrqakkjrbpzvlnrctb.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MemtoFit · Your training profile</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=7" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7" sizes="180x180">
+<meta name="description" content="Fill in what you know. We'll use it to build your program.">
+<link rel="canonical" href="https://memtofit.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MemtoFit">
+<meta property="og:url" content="https://memtofit.com/">
+<meta property="og:title" content="MemtoFit · Your training profile">
+<meta property="og:description" content="Fill in what you know. We'll use it to build your program.">
+<meta property="og:image" content="https://memtofit.com/questionnaire-og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://memtofit.com/questionnaire-og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MemtoFit · Your training profile">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MemtoFit · Your training profile">
+<meta name="twitter:description" content="Fill in what you know. We'll use it to build your program.">
+<meta name="twitter:image" content="https://memtofit.com/questionnaire-og.jpg?v=2">
+<style>
+  :root {
+    --raft-bg: #2C4A27;
+    --raft-bg-inv: #181F17;
+    --raft-accent: #FAAF58;
+    --raft-accent-secondary: #F99E34;
+    --raft-fg: #F2F2F2;
+    --paper: #f7f4ee;
+    --ink: #181F17;
+    --muted: #4a5a48;
+    --line: #d4d0c6;
+    --fill: #fff;
+    --ok: #2C4A27;
+    --tap: 2.75rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .site-foot {
+    padding: 0.2rem 0.9rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .site-foot p { margin: 0; }
+  .site-foot a { color: inherit; }
+  .hero {
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    padding: 1.35rem 1.1rem 1.5rem;
+    text-align: center;
+  }
+  a.brand {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    margin: 0 auto;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--raft-accent);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .save-status {
+    margin: 0;
+    padding: 0.45rem 0.9rem 0;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--ok);
+  }
+  .save-status.bad { color: #b42318; }
+  #saved-dialog {
+    width: min(22rem, calc(100vw - 2.2rem));
+    margin: auto;
+    padding: 1.2rem 1.1rem 1.15rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: #f7f4ee;
+    color: var(--ink);
+  }
+  #saved-dialog::backdrop { background: rgba(24, 31, 23, 0.45); }
+  #photo-delete-dialog { width: min(22rem, calc(100vw - 2.2rem)); margin: auto; padding: 1.2rem 1.1rem 1.15rem;
+    border: 0; border-radius: 0.8rem; background: #f7f4ee; color: var(--ink); }
+  #photo-delete-dialog::backdrop { background: rgba(24, 31, 23, 0.45); }
+  #photo-delete-dialog h2 { margin: 0 0 0.5rem; padding: 0; background: none; color: var(--ink); font-size: 1.15rem; line-height: 1.3; border-radius: 0; }
+  #photo-delete-dialog p { margin: 0; line-height: 1.45; }
+  #photo-delete-dialog .acts { display: flex; gap: 0.6rem; margin-top: 1rem; }
+  #photo-delete-dialog button { flex: 1; min-height: var(--tap); border-radius: 0.7rem; font: 600 0.95rem/1 system-ui, sans-serif; cursor: pointer; }
+  #photo-delete-dialog .keep { border: 1.5px solid var(--raft-bg); background: transparent; color: var(--raft-bg); }
+  #photo-delete-dialog .remove { border: 0; background: #b42318; color: #fff; }
+  #saved-dialog h2 {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1.3;
+    border-radius: 0;
+  }
+  #saved-dialog p { margin: 0; line-height: 1.45; }
+  #saved-dialog .saved-account { margin-top: 1rem; padding: 0.85rem 0.9rem; border: 1.5px solid #e2ddd1; border-radius: 0.7rem; background: #fffdf8; }
+  #saved-dialog .saved-account[hidden] { display: none; }
+  #saved-dialog .saved-account p { margin-top: 0.2rem; color: #4b5249; }
+  #saved-dialog .saved-go { display: block; margin-top: 0.75rem; min-height: var(--tap); line-height: var(--tap); border-radius: 0.7rem;
+    background: var(--raft-bg); color: var(--raft-fg); font: 600 0.95rem/var(--tap) system-ui, sans-serif; text-align: center; text-decoration: none; }
+  #saved-dialog button.later { background: transparent; color: var(--raft-bg); text-decoration: underline; min-height: 0; margin-top: 0.7rem; }
+  #saved-dialog button {
+    width: 100%;
+    min-height: var(--tap);
+    margin-top: 0.9rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .hero h1 {
+    margin: 0.7rem 0 0.35rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--raft-fg);
+  }
+  .hero .sub {
+    margin: 0 auto;
+    max-width: 28rem;
+    color: var(--raft-fg);
+    opacity: 0.88;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 1rem 0.9rem 1.25rem; }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    background: rgba(247,244,238,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar button {
+    flex: 1;
+    min-height: var(--tap);
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .toolbar button.ghost { background: var(--raft-accent); color: var(--raft-bg-inv); }
+  .measure {
+    display: grid;
+    grid-template-columns: 1fr 6.5rem;
+    gap: 0.5rem;
+    align-items: end;
+  }
+  .btn-add {
+    display: block;
+    width: 100%;
+    min-height: var(--tap);
+    margin: 0.2rem 0 0.9rem;
+    border: 1.5px dashed #b8c4b4;
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    color: var(--raft-bg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  h2 {
+    margin: 1.6rem 0 0.55rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font-size: 1.05rem;
+    border-radius: 0.55rem;
+  }
+  p.lead, p.hint {
+    margin: 0 0 0.85rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  p.hint { margin-top: -0.35rem; }
+  p.last-submit {
+    margin: 0 0 0.7rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+  }
+  p.last-submit[hidden] { display: none; }
+  p.last-submit time { font-weight: 650; color: var(--ink); }
+  .card { border: 1.5px solid transparent; border-radius: 0.7rem; }
+  .card.invalid { border-color: #b42318; background: #fdf4f3; }
+  .card.invalid .req { color: #b42318; }
+  .card.invalid .opt,
+  .card.invalid input[type="text"],
+  .card.invalid input[type="number"],
+  .card.invalid input[type="date"],
+  .card.invalid textarea,
+  .card.invalid select { border-color: #b42318; }
+  .err {
+    display: none;
+    margin: 0.55rem 0 0;
+    color: #b42318;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .card.invalid .err { display: block; }
+  .req::after { content: " *"; color: #b42318; font-weight: 700; }
+  .toolbar button[aria-disabled="true"] { opacity: 0.45; }
+  .q {
+    display: block;
+    font-weight: 700;
+    font-size: 1.02rem;
+    margin: 0 0 0.2rem;
+  }
+  label.field {
+    display: block;
+    margin: 0.55rem 0 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    margin: 0.55rem 0 0.2rem;
+  }
+  .field-row label.field {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .archive-open {
+    flex: none;
+    width: 2.4rem;
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+    padding: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fffdf8;
+    color: var(--muted);
+    font: 1.05rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .archive-open[hidden] { display: none; }
+  #archive-dialog {
+    width: min(26rem, calc(100vw - 1.2rem));
+    max-height: calc(100vh - 1.2rem);
+    margin: auto;
+    padding: 1rem 0.95rem 0.95rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: #f7f4ee;
+    color: var(--ink);
+  }
+  #archive-dialog::backdrop { background: rgba(24, 31, 23, 0.45); }
+  #archive-dialog h2 {
+    margin: 0 0 0.55rem;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.05rem;
+    border-radius: 0;
+  }
+  #archive-dialog-body {
+    margin: 0;
+    max-height: min(60vh, 28rem);
+    overflow: auto;
+    padding: 0.75rem 0.8rem;
+    border-radius: 0.55rem;
+    background: #fffdf8;
+    border: 1.5px solid var(--line);
+    white-space: pre-wrap;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  #archive-dialog-close {
+    width: 100%;
+    min-height: var(--tap);
+    margin-top: 0.8rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0.65rem 0.75rem;
+    border: 1.5px solid #c9c4b8;
+    border-radius: 0.55rem;
+    background: #fffdf8;
+    font: inherit;
+    appearance: none;
+  }
+  textarea { min-height: 7.5rem; resize: vertical; }
+  select {
+    padding-right: 2.2rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.75rem) 55%;
+    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  select:disabled {
+    color: var(--muted);
+    background-color: #f3f0e8;
+  }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: var(--tap);
+    margin: 0.35rem 0;
+    padding: 0.7rem 0.75rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    cursor: pointer;
+    text-align: left;
+  }
+  .opt span {
+    flex: 1;
+    padding-top: 0.1rem;
+  }
+  .opt small {
+    display: block;
+    margin-top: 0.2rem;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .opt small.pick {
+    display: inline-block;
+    margin: 0 0 0 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--raft-accent-secondary);
+    border-radius: 999px;
+    background: #fff4e6;
+    color: #7a4a00;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.35;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+  }
+  .opt input {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--ok);
+  }
+  .ex {
+    margin: 0.55rem 0 0;
+    padding: 0.7rem 0.8rem;
+    background: #eef3ea;
+    border-radius: 0.55rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .ex strong { color: var(--ink); }
+  .lim { margin: 0 0 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); }
+  .lim:last-of-type { border-bottom: 0; margin-bottom: 0.2rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  .note {
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .note + .note { margin-top: 0.35rem; }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+  .photo-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 10.5rem;
+    padding: 0.55rem 0.55rem 0.65rem;
+    border: 1.5px dashed #b8c4b4;
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+  }
+  .photo-tile.filled {
+    border-style: solid;
+    border-color: var(--line);
+  }
+  .photo-media {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 5.8rem;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    background: #eef3ea;
+    color: #6b7a68;
+  }
+  .photo-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-sil {
+    width: 3.4rem;
+    height: 4.4rem;
+    display: block;
+  }
+  .photo-sil svg,
+  .photo-sil img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .photo-copy { margin-top: 0.45rem; }
+  .photo-copy strong {
+    display: block;
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+  .photo-copy span {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .photo-actions {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .photo-act {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(24, 31, 23, 0.72);
+    color: #F2F2F2;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .photo-lock-note {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--raft-accent);
+  }
+  .photo-lock-note[hidden] { display: none; }
+  .photo-access {
+    margin-top: 0.7rem;
+    padding: 0.75rem 0.8rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    font-size: 0.92rem;
+  }
+  .photo-access:empty, .photo-access[hidden] { display: none; }
+  .photo-access p { margin: 0.2rem 0; }
+  .photo-access .photo-access-ok { color: var(--muted); font-size: 0.85rem; }
+  .photo-access .photo-access-alt { margin-top: 0.5rem; font-size: 0.88rem; }
+  .photo-access .photo-access-alt a { color: var(--raft-bg); font-weight: 600; }
+  .photo-access-btn {
+    display: inline-block;
+    margin-top: 0.55rem;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background: #2C4A27;
+    color: #F2F2F2;
+    font: 600 0.92rem/1.2 system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .photo-grid.photo-off .photo-tile {
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(0.6);
+  }
+  .photo-grid.photo-off .photo-actions { display: none; }
+  #photo-status {
+    margin: 0.55rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ok);
+  }
+  #photo-status.bad { color: #b42318; }
+  #photo-edit-dialog,
+  #photo-preview-dialog {
+    width: min(26rem, calc(100vw - 1.2rem));
+    max-height: calc(100vh - 1.2rem);
+    margin: auto;
+    padding: 0.9rem 0.85rem 0.95rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: #f7f4ee;
+    color: var(--ink);
+  }
+  #photo-edit-dialog::backdrop,
+  #photo-preview-dialog::backdrop { background: rgba(24, 31, 23, 0.5); }
+  #photo-edit-dialog h2,
+  #photo-preview-dialog h2 {
+    margin: 0 0 0.45rem;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.05rem;
+    border-radius: 0;
+  }
+  #photo-edit-help {
+    margin: 0 0 0.55rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  #photo-edit-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 12rem;
+    margin: 0 0 0.7rem;
+    padding: 1rem;
+    border: 1.5px dashed #b8c4b4;
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    text-align: center;
+  }
+  #photo-edit-empty[hidden],
+  #photo-edit-stage[hidden],
+  #photo-edit-tools[hidden] { display: none; }
+  #photo-edit-empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  #photo-edit-choose {
+    min-height: var(--tap);
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  #photo-edit-canvas-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 0.7rem;
+    background: #181F17;
+    border-radius: 0.55rem;
+    overflow: hidden;
+  }
+  #photo-edit-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  .photo-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0 0 0.7rem;
+  }
+  .photo-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: var(--tap);
+    padding: 0.55rem 0.4rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.7rem;
+    background: #fffdf8;
+    color: var(--ink);
+    font: 650 0.88rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .photo-tool.on {
+    border-color: var(--raft-bg);
+    background: #eef3ea;
+  }
+  .photo-tool svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+  }
+  .photo-edit-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .photo-edit-actions button {
+    min-height: var(--tap);
+    border: 0;
+    border-radius: 0.7rem;
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  #photo-edit-discard { background: #e8e3d8; color: var(--ink); }
+  #photo-edit-save { background: var(--raft-accent); color: var(--raft-bg-inv); }
+  #photo-edit-save[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+  #photo-preview-img {
+    display: block;
+    width: 100%;
+    max-height: min(70vh, 32rem);
+    object-fit: contain;
+    border-radius: 0.55rem;
+    background: #181F17;
+  }
+  #photo-preview-close {
+    width: 100%;
+    min-height: var(--tap);
+    margin-top: 0.75rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  @media (min-width: 640px) {
+    .hero h1 { font-size: 1.7rem; }
+    .brand { font-size: 1.45rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .pair .card { margin: 0; }
+  }
+  @media print {
+    .toolbar { display: none; }
+    body { background: #fff; }
+    .wrap { padding: 0.4rem 0.6rem 1rem; max-width: none; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    h2, button { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card { break-inside: avoid; }
+    .btn-add, #saved-dialog, #archive-dialog, #photo-edit-dialog, #photo-preview-dialog, #photo-delete-dialog { display: none; }
+  }
+  .hero { position: relative; }
+  .hero-help { position: absolute; top: 0.85rem; right: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.55rem; color: var(--raft-fg); font: 600 0.95rem/1 system-ui, sans-serif;
+    text-decoration: none; border-radius: 0.6rem; }
+  .hero-help:hover, .hero-help:focus-visible { background: rgba(242,242,242,0.12); text-decoration: underline; }
+  @media (max-width: 420px) { .hero-help { top: 0.55rem; right: 0.45rem; } }
+  .hero-home { position: absolute; top: 0.85rem; left: 0.9rem; display: inline-flex; align-items: center;
+    min-height: 2.75rem; padding: 0 0.55rem; color: var(--raft-fg); font: 600 0.95rem/1 system-ui, sans-serif;
+    text-decoration: none; border-radius: 0.6rem; }
+  .hero-home:hover, .hero-home:focus-visible { background: rgba(242,242,242,0.12); text-decoration: underline; }
+  @media (max-width: 420px) { .hero-home { top: 0.55rem; left: 0.45rem; } }
+  .brand-badge{width:1.5em;height:1.5em;flex:none;display:block}
+</style>
+</head>
+<body>
+<header class="hero">
+  <a class="home-link-top hero-home" href="./">Home</a>
+  <a class="help-link hero-help" data-help="student" data-sheet data-chapter="profile" href="guide.html?for=student">Help</a>
+  <a class="brand" id="home-link" href="./"><img class="brand-badge" src="memtofit-small-orange.svg?v=1" alt="" width="28" height="28">MemtoFit</a>
+  <h1>Your training profile</h1>
+  <p class="sub">Fill in what you know. We'll use it to build your program.</p>
+</header>
+<div class="toolbar">
+  <button type="button" id="print-btn">Save a copy</button>
+  <button type="button" class="ghost" id="submit-btn">Submit</button>
+</div>
+<p class="save-status" id="save-status" hidden></p>
+<main class="wrap">
+
+<p class="last-submit" id="last-submit" hidden>Last submitted <time datetime=""></time></p>
+<h2>Part 1 - About you</h2>
+<p class="lead">Questions marked * are required. Skip anything else you're unsure about.</p>
+
+<div class="card" data-req="name">
+  <label class="field req" for="name">Your name</label>
+  <p class="hint">A nickname is fine.</p>
+  <input id="name" type="text" autocomplete="nickname" placeholder="What should we call you?">
+  <label class="field" for="birth-month">Birth month and year</label>
+  <div class="row2">
+    <select id="birth-month" aria-label="Birth month">
+      <option value="">Month</option>
+      <option>January</option>
+      <option>February</option>
+      <option>March</option>
+      <option>April</option>
+      <option>May</option>
+      <option>June</option>
+      <option>July</option>
+      <option>August</option>
+      <option>September</option>
+      <option>October</option>
+      <option>November</option>
+      <option>December</option>
+    </select>
+    <select id="birth-year" aria-label="Birth year">
+      <option value="">Year</option>
+    </select>
+  </div>
+  <p class="err"></p>
+</div>
+
+<div class="card" data-req="sex">
+  <span class="q req">Sex</span>
+  <p class="hint">Helps us set typical strength and body-fat ranges.</p>
+  <label class="opt"><span>Male</span><input type="radio" name="sex"></label>
+  <label class="opt"><span>Female</span><input type="radio" name="sex"></label>
+  <p class="err"></p>
+</div>
+
+<div class="card">
+  <label class="field" for="ht">Height</label>
+  <div class="measure">
+    <input id="ht" type="text" inputmode="decimal" placeholder="178">
+    <select id="ht-unit" aria-label="Height unit">
+      <option value="cm" selected>cm</option>
+      <option value="in">in</option>
+      <option value="ftin">ft/in</option>
+    </select>
+  </div>
+  <label class="field" for="wt">Weight</label>
+  <div class="measure">
+    <input id="wt" type="number" inputmode="decimal" min="0" step="any" placeholder="75">
+    <select id="wt-unit" aria-label="Weight unit">
+      <option value="kg" selected>kg</option>
+      <option value="lb">lb</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <span class="q">Body fat (closest match)</span>
+  <p class="hint">Use a mirror or a recent photo. An exact percentage is not needed.</p>
+  <label class="opt"><span>Under 12%<small>Very lean. Abs are clearly visible, a six-pack look.</small></span><input type="radio" name="bf"></label>
+  <label class="opt"><span>12-17%<small>Athletic. Some ab outline; a little softness at the waist is normal.</small></span><input type="radio" name="bf"></label>
+  <label class="opt"><span>18-24%<small>Typical trained look. A layer at the waist; abs only in good light.</small></span><input type="radio" name="bf"></label>
+  <label class="opt"><span>25-30%<small>Softer midsection.</small></span><input type="radio" name="bf"></label>
+  <label class="opt"><span>Over 30%<small>Clearly carrying extra fat through the middle.</small></span><input type="radio" name="bf"></label>
+  <label class="opt"><span>Not sure</span><input type="radio" name="bf"></label>
+</div>
+
+<div class="card">
+  <span class="q">Training experience</span>
+  <label class="opt"><span>Beginner<small>Less than about 1 year of consistent lifting.</small></span><input type="radio" name="xp"></label>
+  <label class="opt"><span>Intermediate<small>About 1-3 years. Most machines and basic free weights feel familiar.</small></span><input type="radio" name="xp"></label>
+  <label class="opt"><span>Advanced<small>More than 3 years. You can correct your own form and push hard sets.</small></span><input type="radio" name="xp"></label>
+</div>
+
+<div class="card">
+  <span class="q">Desk and sitting</span>
+  <p class="hint">Desk, driving, or screens on a typical weekday.</p>
+  <label class="opt"><span>Little sitting</span><input type="radio" name="sit"></label>
+  <label class="opt"><span>Mostly sitting, feel fine</span><input type="radio" name="sit"></label>
+  <label class="opt"><span>Mostly sitting<small>Neck, shoulders, or lower back bother me by the end of the day.</small></span><input type="radio" name="sit"></label>
+</div>
+
+<div class="card">
+  <span class="q">How active is your job?</span>
+  <p class="hint">How you move at work.</p>
+  <label class="opt"><span>Low activity<small>Desk, driving, or meetings. Little lifting.</small></span><input type="radio" name="jobmove"></label>
+  <label class="opt"><span>On my feet most of the day<small>Retail, teaching, hospitality, or similar: walking and standing, not heavy loads.</small></span><input type="radio" name="jobmove"></label>
+  <label class="opt"><span>Physical work<small>Trades, warehouse, kitchen, or caregiving with repeated lifting or carrying.</small></span><input type="radio" name="jobmove"></label>
+  <label class="opt"><span>Not currently working</span><input type="radio" name="jobmove"></label>
+</div>
+
+<div class="card">
+  <span class="q">Sport or extra training</span>
+  <p class="hint">Anything besides this gym program: sport, classes, or extra lifting. Check all that apply.</p>
+  <label class="opt"><span>None right now</span><input type="checkbox"></label>
+  <label class="opt"><span>Light extra (1-2 times a week)<small>Yoga, easy cycling, a casual run, or a stretch class.</small></span><input type="checkbox"></label>
+  <label class="opt"><span>Regular sport (2 or more times a week)<small>Team sport, martial arts, climbing, or swim practice.</small></span><input type="checkbox"></label>
+  <label class="opt"><span>Hard or competitive weeks<small>Matches, races, or long sessions that leave you very tired the next day.</small></span><input type="checkbox"></label>
+  <label class="field" for="sportnote">If yes, what and on which days?</label>
+  <input id="sportnote" type="text" placeholder="e.g. soccer Tue and Sun; climbing Thu">
+</div>
+
+<h2>Part 2 - Goals</h2>
+<div class="card" data-req="goal">
+  <span class="q req">Main goal</span>
+  <p class="hint">Choose one. Your trainer looks over strength, fat loss, and general fitness goals before your program is built.</p>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your answers below.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Build muscle<small>Add muscle size. Needs enough food and hard sets.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Strength<small>Lift heavier. Fewer reps, more rest.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Fat loss<small>Keep muscle while losing fat. Food does most of the fat loss.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>Build muscle and lose fat<small>Do both slowly. Eat roughly enough to keep your weight stable.</small></span><input type="radio" name="goal"></label>
+  <label class="opt"><span>General fitness<small>Feel better, move well, and stay consistent.</small></span><input type="radio" name="goal"></label>
+  <p class="err"></p>
+</div>
+<div class="card">
+  <span class="q">Nutrition phase</span>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your goal and answers.</small></span><input type="radio" name="nut"></label>
+  <label class="opt"><span>Bulk<small>Eat a little more than you burn. Fits building muscle best.</small></span><input type="radio" name="nut"></label>
+  <label class="opt"><span>Cut<small>Eat a little less than you burn. Fits fat loss best.</small></span><input type="radio" name="nut"></label>
+  <label class="opt"><span>Maintain</span><input type="radio" name="nut"></label>
+</div>
+<div class="card" data-req="muscles">
+  <span class="q">Muscles you want to prioritize</span>
+  <p class="hint">Pick up to 2, or let your trainer choose. The others are still trained enough to maintain.</p>
+  <label class="opt"><span>Let my trainer decide<small class="pick">★ MemtoFit's pick</small><small>We choose from your goal and answers.</small></span><input type="checkbox" name="muscle-auto"></label>
+  <label class="opt"><span>Chest</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Back</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Shoulders</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Arms</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Legs</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Glutes</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Core</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Calves</span><input type="checkbox" name="muscle"></label>
+  <label class="opt"><span>Posture / upper back</span><input type="checkbox" name="muscle"></label>
+  <p class="err"></p>
+</div>
+
+<h2>Part 3 - Schedule and gym</h2>
+<div class="card" data-req="nper">
+  <span class="q req">Sessions per week</span>
+  <label class="opt"><span>2</span><input type="radio" name="nper" value="2"></label>
+  <label class="opt"><span>3</span><input type="radio" name="nper" value="3"></label>
+  <label class="opt"><span>4</span><input type="radio" name="nper" value="4"></label>
+  <label class="opt"><span>5</span><input type="radio" name="nper" value="5"></label>
+  <p class="err"></p>
+</div>
+<div class="card" data-req="days">
+  <span class="q req">Days you can train</span>
+  <p class="hint">Select every day you're available. We'll choose training days that fit your schedule.</p>
+  <label class="opt"><span>Monday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Tuesday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Wednesday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Thursday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Friday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Saturday</span><input type="checkbox" name="day"></label>
+  <label class="opt"><span>Sunday</span><input type="checkbox" name="day"></label>
+  <p class="err"></p>
+</div>
+<div class="card" data-req="mins">
+  <span class="q req">How long can each session last?</span>
+  <label class="opt"><span>About 45 minutes</span><input type="radio" name="mins"></label>
+  <label class="opt"><span>60–75 minutes</span><input type="radio" name="mins"></label>
+  <label class="opt"><span>75–90 minutes</span><input type="radio" name="mins"></label>
+  <label class="opt"><span>90–110 minutes</span><input type="radio" name="mins"></label>
+  <p class="err"></p>
+</div>
+<div class="card">
+  <span class="q">Usual time of day</span>
+  <label class="opt"><span>Morning</span><input type="radio" name="tod" value="morning"></label>
+  <label class="opt"><span>Midday / lunch</span><input type="radio" name="tod" value="midday"></label>
+  <label class="opt"><span>After work / evening</span><input type="radio" name="tod" value="evening"></label>
+  <label class="field" for="clock">Usual start time (optional)</label>
+  <select id="clock" disabled>
+    <option value="">Pick a time of day first</option>
+  </select>
+</div>
+<div class="card">
+  <span class="q">Rest-day extras</span>
+  <p class="hint">Stretching, mobility, or light cardio for days off. It is never required, and your training days do not depend on it.</p>
+  <label class="opt"><span>Yes, add a short optional routine</span><input type="radio" name="bonus"></label>
+  <label class="opt"><span>No, just my training days</span><input type="radio" name="bonus"></label>
+</div>
+<div class="card" data-req="gym">
+  <span class="q req">Gym size</span>
+  <p class="hint">Pick the closest match. You do not need to list every machine.</p>
+  <label class="opt"><span>Home<small>Bands, a bench or floor, maybe a pair of dumbbells.</small></span><input type="radio" name="gym"></label>
+  <label class="opt"><span>Small condo gym<small>A few machines and limited free weights.</small></span><input type="radio" name="gym"></label>
+  <label class="opt"><span>Medium local gym<small>Main machines and racks, but not every specialty piece.</small></span><input type="radio" name="gym"></label>
+  <label class="opt"><span>Large gym<small>Full floor: specialty machines, cables, and several racks.</small></span><input type="radio" name="gym"></label>
+  <label class="field" for="gymname">Gym name and city (optional)</label>
+  <input id="gymname" type="text">
+  <p class="err"></p>
+</div>
+<div class="card" data-req="wunit">
+  <span class="q req">Gym weight units</span>
+  <p class="hint">Pounds or kilograms, whichever the plates and machines use.</p>
+  <label class="opt"><span>Pounds (lb)</span><input type="radio" name="wunit"></label>
+  <label class="opt"><span>Kilograms (kg)</span><input type="radio" name="wunit"></label>
+  <p class="err"></p>
+</div>
+
+<h2>Part 4 - Limitations</h2>
+<p class="lead">Tell us what we should be careful with. We will adjust the exercise (weight, range, or a swap) rather than drop it unless we must. If something is severe, we wait for clearance before writing a plan.</p>
+<div class="card">
+  <div id="lim-list">
+    <div class="lim">
+      <label class="field">Injury or limitation</label>
+      <input type="text" placeholder="e.g. lower back when I bend forward">
+      <label class="field">Side</label>
+      <select>
+        <option value=""></option>
+        <option>Left</option>
+        <option>Right</option>
+        <option>Both</option>
+        <option>Not applicable</option>
+      </select>
+      <label class="field">How much does it limit you? (required)</label>
+      <select>
+        <option value=""></option>
+        <option>1 Mild: A little uncomfortable, and I can still train</option>
+        <option>2 Mild–Moderate: Some exercises bother me. Lighter weight or a machine feels better</option>
+        <option>3 Moderate: It limits what I can do. Skip the painful exercises and do a bit less</option>
+        <option>4 Severe: I need a doctor or physio to clear me before I train this</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn-add" id="add-lim">+ Add another</button>
+  <div class="field-row">
+    <label class="field" for="limnote"><span class="field-name">Any guidance from a physiotherapist or doctor we should follow?</span></label>
+    <button type="button" class="archive-open" id="limnote-archive-btn" data-archive-for="limnote" hidden aria-label="Open archived notes">📦</button>
+  </div>
+  <textarea id="limnote" placeholder="Add new guidance here."></textarea>
+  <p class="err"></p>
+</div>
+
+<h2>Part 5 - Lifestyle</h2>
+<div class="card">
+  <label class="field" for="job">Occupation (optional)</label>
+  <input id="job" type="text" placeholder="e.g. software developer, nurse, student">
+  <label class="field" for="sleep">Sleep (hours per night, optional)</label>
+  <select id="sleep">
+    <option value=""></option>
+  </select>
+  <label class="field" for="stress">Stress lately (optional)</label>
+  <select id="stress"><option></option><option>Low</option><option>Medium</option><option>High</option></select>
+</div>
+
+<h2>Part 6 - Other notes</h2>
+<div class="card">
+  <div class="field-row">
+    <label class="field" for="prefs"><span class="field-name">Anything else we should know?</span></label>
+    <button type="button" class="archive-open" id="prefs-archive-btn" data-archive-for="prefs" hidden aria-label="Open archived notes">📦</button>
+  </div>
+  <p class="hint">Anything here is used to tailor your program. Skip if nothing applies.</p>
+  <div class="ex">
+    <strong>Examples</strong><br>
+    Prefer machines over barbells.<br>
+    Gym is crowded at 6 pm.<br>
+    I do not want to use the squat rack.<br>
+    Wrists bother me on heavy barbell presses.
+  </div>
+  <textarea id="prefs" placeholder="Write anything that should change the program."></textarea>
+</div>
+
+<h2>Part 7 - Optional progress photos <small class="photo-lock-note" id="photo-lock-note">🔒 Add an extra layer of privacy: log in to upload photos.</small></h2>
+<div class="card" id="photo-card">
+  <p class="hint">Add progress photos to help your trainer track changes over time. Choose a view, select a photo, then crop it and blur your face if you want before saving.</p>
+  <div class="photo-access" id="photo-access" role="status"></div>
+  <div class="photo-grid photo-off" id="photo-grid" data-locked="0" aria-disabled="true">
+    <div class="photo-tile" data-tag="front" role="button" tabindex="0" aria-label="Front view photo">
+      <div class="photo-media"><span class="photo-sil" aria-hidden="true"></span></div>
+      <div class="photo-copy"><strong>Front view</strong><span>Arms slightly out, facing the camera</span></div>
+      <div class="photo-actions"></div>
+    </div>
+    <div class="photo-tile" data-tag="back" role="button" tabindex="0" aria-label="Back view photo">
+      <div class="photo-media"><span class="photo-sil" aria-hidden="true"></span></div>
+      <div class="photo-copy"><strong>Back view</strong><span>Back to camera; hair up if that helps</span></div>
+      <div class="photo-actions"></div>
+    </div>
+    <div class="photo-tile" data-tag="left" role="button" tabindex="0" aria-label="Left side view photo">
+      <div class="photo-media"><span class="photo-sil" aria-hidden="true"></span></div>
+      <div class="photo-copy"><strong>Left side view</strong><span>Standing sideways, facing right</span></div>
+      <div class="photo-actions"></div>
+    </div>
+    <div class="photo-tile" data-tag="right" role="button" tabindex="0" aria-label="Right side view photo">
+      <div class="photo-media"><span class="photo-sil" aria-hidden="true"></span></div>
+      <div class="photo-copy"><strong>Right side view</strong><span>Standing sideways, facing left</span></div>
+      <div class="photo-actions"></div>
+    </div>
+  </div>
+  <p id="photo-status" hidden></p>
+</div>
+
+<p class="note">Your answers are used only to build a training program that fits you. This is not a medical assessment.</p>
+</main>
+<footer class="site-foot"><p id="site-foot-copy">© 2026 Memtoria Tech Inc.</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
+<dialog id="saved-dialog">
+  <h2 id="saved-title">Saved</h2>
+  <p id="saved-text">Your program is on the way.</p>
+  <div class="saved-account" id="saved-account" hidden>
+    <b>Create your account</b>
+    <p>To see your program when it’s ready.</p>
+    <a class="saved-go" id="saved-account-go" href="account.html?for=student&amp;step=signup">Create account</a>
+  </div>
+  <button type="button" id="saved-ok">Got it</button>
+</dialog>
+<dialog id="archive-dialog">
+  <h2 id="archive-dialog-title">Archived notes</h2>
+  <pre id="archive-dialog-body"></pre>
+  <button type="button" id="archive-dialog-close">Close</button>
+</dialog>
+<dialog id="photo-edit-dialog">
+  <h2 id="photo-edit-title">Edit photo</h2>
+  <p id="photo-edit-help">Choose a photo, then crop the frame and blur your face before saving.</p>
+  <div id="photo-edit-empty">
+    <p>No photo yet.</p>
+    <button type="button" id="photo-edit-choose">Choose photo</button>
+  </div>
+  <div id="photo-edit-stage" hidden>
+    <div id="photo-edit-canvas-wrap">
+      <canvas id="photo-edit-canvas" width="320" height="400"></canvas>
+    </div>
+  </div>
+  <div class="photo-tools" id="photo-edit-tools" hidden>
+    <button type="button" class="photo-tool on" id="photo-tool-crop" aria-label="Crop">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3v15h15"/><path d="M3 6h15v15"/>
+      </svg>
+      Crop
+    </button>
+    <button type="button" class="photo-tool" id="photo-tool-blur" aria-label="Blur">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" opacity="0.35"/>
+      </svg>
+      Blur
+    </button>
+  </div>
+  <div class="photo-edit-actions">
+    <button type="button" id="photo-edit-discard">Discard</button>
+    <button type="button" id="photo-edit-save" aria-disabled="true">Save</button>
+  </div>
+</dialog>
+<dialog id="photo-delete-dialog">
+  <form method="dialog">
+    <h2>Remove this progress photo?</h2>
+    <p>You can’t undo this.</p>
+    <div class="acts"><button value="keep" class="keep">Keep photo</button><button value="remove" class="remove">Remove photo</button></div>
+  </form>
+</dialog>
+<dialog id="photo-preview-dialog">
+  <h2>Photo preview</h2>
+  <img id="photo-preview-img" alt="Progress photo preview">
+  <button type="button" id="photo-preview-close">Close</button>
+</dialog>
+<input id="photo-file-input" type="file" accept="image/*" capture="environment" hidden>
+<template id="lim-tpl">
+  <div class="lim">
+    <label class="field">Injury or limitation</label>
+    <input type="text">
+    <label class="field">Side</label>
+    <select>
+      <option value=""></option>
+      <option>Left</option>
+      <option>Right</option>
+      <option>Both</option>
+      <option>Not applicable</option>
+    </select>
+    <label class="field">How much does it limit you? (required)</label>
+    <select>
+      <option value=""></option>
+      <option>1 Mild: A little uncomfortable, and I can still train</option>
+      <option>2 Mild–Moderate: Some exercises bother me. Lighter weight or a machine feels better</option>
+      <option>3 Moderate: It limits what I can do. Skip the painful exercises and do a bit less</option>
+      <option>4 Severe: I need a doctor or physio to clear me before I train this</option>
+    </select>
+  </div>
+</template>
+<script>
+(function () {
+  var list = document.getElementById("lim-list");
+  var tpl = document.getElementById("lim-tpl");
+  document.getElementById("add-lim").addEventListener("click", function () {
+    list.appendChild(tpl.content.cloneNode(true));
+  });
+  var birthYear = document.getElementById("birth-year");
+  var thisYear = new Date().getFullYear();
+  for (var y = thisYear; y > thisYear - 55; y--) {
+    var opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    birthYear.appendChild(opt);
+  }
+  var ht = document.getElementById("ht");
+  var htUnit = document.getElementById("ht-unit");
+  var hints = { cm: "178", in: "70", ftin: "5 10" };
+  var wt = document.getElementById("wt");
+  var wtUnit = document.getElementById("wt-unit");
+  htUnit.addEventListener("change", function () {
+    ht.placeholder = hints[htUnit.value] || "";
+  });
+  wtUnit.addEventListener("change", function () {
+    wt.placeholder = wtUnit.value === "lb" ? "165" : "75";
+  });
+})();
+</script>
+<script src="config.js?v=5"></script>
+<script src="crypto.js?v=2"></script>
+<script src="auth.js?v=2"></script>
+<script src="gate.js?v=7"></script>
+<script src="slot.js?v=12"></script>
+<script src="form.js?v=9"></script>
+<script src="share.js?v=17"></script>
+<script src="photo-vault.js?v=2"></script>
+<script src="photos.js?v=11"></script>
+<script src="help.js?v=1"></script>
+<script>
+(function () {
+  function addOption(select, value, tod) {
+    var opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = value;
+    if (tod) opt.setAttribute("data-tod", tod);
+    select.appendChild(opt);
+  }
+
+  var sleep = document.getElementById("sleep");
+  if (sleep) {
+    addOption(sleep, "Less than 5 hours");
+    for (var mins = 5 * 60; mins <= 10 * 60; mins += 30) {
+      var hours = Math.floor(mins / 60);
+      var extra = mins % 60;
+      addOption(sleep, extra ? hours + "h " + extra + " min" : hours + "h");
+    }
+    addOption(sleep, "More than 10 hours");
+  }
+
+  var clock = document.getElementById("clock");
+  var clockTimes = { morning: [], midday: [], evening: [] };
+
+  function clockLabel(total) {
+    var h24 = Math.floor(total / 60);
+    var m = total % 60;
+    var suffix = h24 >= 12 ? "PM" : "AM";
+    var h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    return h12 + ":" + (m < 10 ? "0" : "") + m + " " + suffix;
+  }
+
+  function addRange(tod, start, end) {
+    for (var t = start; t <= end; t += 30) clockTimes[tod].push(clockLabel(t));
+  }
+
+  addRange("morning", 5 * 60, 10 * 60 + 30);
+  addRange("midday", 11 * 60, 14 * 60 + 30);
+  addRange("evening", 15 * 60, 22 * 60);
+
+  function fillClock(list) {
+    var current = clock.value;
+    clock.innerHTML = "";
+    var blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = list ? "" : "Pick a time of day first";
+    clock.appendChild(blank);
+    var times = list || [];
+    for (var i = 0; i < times.length; i++) addOption(clock, times[i]);
+    clock.disabled = !list;
+    if (list && times.indexOf(current) !== -1) clock.value = current;
+    else clock.value = "";
+  }
+
+  function syncClock() {
+    if (!clock) return;
+    var tod = document.querySelector('input[name="tod"]:checked');
+    fillClock(tod ? clockTimes[tod.value] : null);
+  }
+
+  var radios = document.querySelectorAll('input[name="tod"]');
+  for (var r = 0; r < radios.length; r++) radios[r].addEventListener("change", syncClock);
+  syncClock();
+
+  var fill = window.memtofitFill;
+  if (fill && clock) {
+    window.memtofitFill = function (markdown) {
+      var all = clockTimes.morning.concat(clockTimes.midday, clockTimes.evening);
+      fillClock(all);
+      clock.disabled = false;
+      fill(markdown);
+      syncClock();
+    };
+  }
+})();
+memtofitGate.start().then(function (session) {
+  if (!session) {
+    document.querySelector(".toolbar").hidden = true;
+    document.getElementById("save-status").hidden = true;
+    document.querySelector("main.wrap").hidden = true;
+    document.querySelector(".hero .sub").textContent = "This page needs your personal link. Open the link we sent you.";
+    return;
+  }
+  window.memtofitSession = session;
+  var pending = session.row ? Promise.resolve(session.row) : memtofitSlot.load(session);
+  /* Training profile tile (?view=1): the same answers, read-only, with nothing to submit. */
+  var viewOnly = /(?:^|[?&])view=1(?:&|$)/.test(String(location.search || ""));
+  if (viewOnly) {
+    document.querySelector(".hero h1").textContent = "Training profile";
+    document.querySelector(".hero .sub").textContent = "Your personal details, fitness goals and training needs. To change them, request a new program.";
+    document.getElementById("submit-btn").hidden = true;
+  }
+  function lockAll() {
+    var fields = document.querySelectorAll("main.wrap input, main.wrap select, main.wrap textarea, main.wrap button");
+    for (var i = 0; i < fields.length; i++) fields[i].disabled = true;
+  }
+  return pending.then(function (row) {
+    session.row = row;
+    if (row && row.answers && window.memtofitFill) window.memtofitFill(row.answers);
+    if (window.memtofitShowSubmitDate) {
+      window.memtofitShowSubmitDate(row && row.answers_submitted_at);
+    }
+    if (window.memtofitPhotos && window.memtofitPhotos.apply) {
+      return Promise.resolve(window.memtofitPhotos.apply(row && row.photos)).then(function () { if (viewOnly) lockAll(); });
+    }
+    if (viewOnly) lockAll();
+  }, function () {});
+});
+</script>
+<script src="app-update.js?v=2" defer></script>
+</body>
+</html>

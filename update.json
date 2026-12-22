@@ -1,0 +1,5 @@
+{
+  "_about": "Student update notice. Students see the update bar only when 'student' changes. Change it only when the admin asks: python3 site_update.py students [--message TEXT] (from thegymplanner/), then deploy.",
+  "student": 1,
+  "student_message": ""
+}

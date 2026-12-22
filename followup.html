@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A few questions from your trainer · MemtoFit</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=7" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7" sizes="180x180">
+<meta name="description" content="We need a little more information so we can shape a program that fits you.">
+<link rel="canonical" href="https://memtofit.com/followup.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MemtoFit">
+<meta property="og:url" content="https://memtofit.com/followup.html">
+<meta property="og:title" content="A few questions from your trainer">
+<meta property="og:description" content="We need a little more information so we can shape a program that fits you.">
+<meta property="og:image" content="https://memtofit.com/followup-og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://memtofit.com/followup-og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A few questions from your trainer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A few questions from your trainer">
+<meta name="twitter:description" content="We need a little more information so we can shape a program that fits you.">
+<meta name="twitter:image" content="https://memtofit.com/followup-og.jpg?v=1">
+<style>
+  :root {
+    --raft-bg: #2C4A27;
+    --raft-bg-inv: #181F17;
+    --raft-accent: #FAAF58;
+    --raft-fg: #F2F2F2;
+    --paper: #f7f4ee;
+    --ink: #181F17;
+    --muted: #4a5a48;
+    --line: #d4d0c6;
+    --ok: #2C4A27;
+    --tap: 2.75rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .site-foot {
+    padding: 0.2rem 0.9rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .site-foot p { margin: 0; }
+  .site-foot a { color: inherit; }
+  .hero {
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    padding: 1.35rem 1.1rem 1.5rem;
+    text-align: center;
+  }
+  a.brand {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    margin: 0.15rem auto 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--raft-accent);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .hero h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--raft-fg);
+  }
+  .hero .sub {
+    margin: 0 auto;
+    max-width: 28rem;
+    color: var(--raft-fg);
+    opacity: 0.88;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  #intro {
+    margin: 0 auto 0.7rem;
+    font-size: 1.08rem;
+    font-weight: 650;
+    opacity: 0.95;
+  }
+  .save-status {
+    margin: 0;
+    padding: 0.45rem 0.9rem 0;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--ok);
+  }
+  .save-status.bad { color: #b42318; }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    background: rgba(247,244,238,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar button {
+    flex: 1;
+    min-height: var(--tap);
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-accent);
+    color: var(--raft-bg-inv);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .toolbar button[aria-disabled="true"] { opacity: 0.45; }
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 1rem 0.9rem 1.25rem; }
+  h2 {
+    margin: 1.6rem 0 0.55rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font-size: 1.05rem;
+    border-radius: 0.55rem;
+  }
+  h2:first-child { margin-top: 0.2rem; }
+  p.lead {
+    margin: 0 0 0.85rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  p.welcome {
+    margin: 0.15rem 0 1.15rem;
+    color: var(--ink);
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .card { border: 1.5px solid transparent; border-radius: 0.7rem; margin: 0 0 0.85rem; }
+  .card.invalid { border-color: #b42318; background: #fdf4f3; }
+  .card.invalid .req { color: #b42318; }
+  .card.invalid input[type="text"],
+  .card.invalid textarea,
+  .card.invalid select { border-color: #b42318; }
+  .err {
+    display: none;
+    margin: 0.55rem 0 0;
+    color: #b42318;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .card.invalid .err { display: block; }
+  .req::after { content: " *"; color: #b42318; font-weight: 700; }
+  .q {
+    display: block;
+    font-weight: 700;
+    font-size: 1.02rem;
+    margin: 0 0 0.35rem;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0.65rem 0.75rem;
+    border: 1.5px solid #c9c4b8;
+    border-radius: 0.55rem;
+    background: #fffdf8;
+    font: inherit;
+    appearance: none;
+  }
+  textarea { min-height: 7.5rem; resize: vertical; }
+  select {
+    padding-right: 2.2rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.75rem) 55%;
+    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .note {
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  #saved-dialog {
+    width: min(22rem, calc(100vw - 2.2rem));
+    margin: auto;
+    padding: 1.2rem 1.1rem 1.15rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: #f7f4ee;
+    color: var(--ink);
+  }
+  #saved-dialog::backdrop { background: rgba(24, 31, 23, 0.45); }
+  #saved-dialog h2 {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1.3;
+    border-radius: 0;
+  }
+  #saved-dialog p { margin: 0; line-height: 1.45; }
+  #saved-dialog button {
+    width: 100%;
+    min-height: var(--tap);
+    margin-top: 0.9rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--raft-bg);
+    color: var(--raft-fg);
+    font: 600 0.95rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  @media (min-width: 640px) {
+    .hero h1 { font-size: 2.15rem; }
+    .brand { font-size: 1.45rem; }
+  }
+  .hero { position: relative; }
+  .hero-help { position: absolute; top: 0.85rem; right: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.55rem; color: var(--raft-fg); font: 600 0.95rem/1 system-ui, sans-serif;
+    text-decoration: none; border-radius: 0.6rem; }
+  .hero-help:hover, .hero-help:focus-visible { background: rgba(242,242,242,0.12); text-decoration: underline; }
+  @media (max-width: 420px) { .hero-help { top: 0.55rem; right: 0.45rem; } }
+  .hero-home { position: absolute; top: 0.85rem; left: 0.9rem; display: inline-flex; align-items: center;
+    min-height: 2.75rem; padding: 0 0.55rem; color: var(--raft-fg); font: 600 0.95rem/1 system-ui, sans-serif;
+    text-decoration: none; border-radius: 0.6rem; }
+  .hero-home:hover, .hero-home:focus-visible { background: rgba(242,242,242,0.12); text-decoration: underline; }
+  @media (max-width: 420px) { .hero-home { top: 0.55rem; left: 0.45rem; } }
+  .brand-badge{width:1.5em;height:1.5em;flex:none;display:block}
+</style>
+</head>
+<body>
+<header class="hero">
+  <a class="home-link-top hero-home" href="./">Home</a>
+  <a class="help-link hero-help" data-help="student" data-sheet data-chapter="checkin" href="guide.html?for=student">Help</a>
+  <h1 id="page-title" hidden></h1>
+  <p class="sub" id="intro" hidden>A few questions from your trainer</p>
+  <a class="brand" id="home-link" href="./"><img class="brand-badge" src="memtofit-small-orange.svg?v=1" alt="" width="28" height="28">MemtoFit</a>
+  <p class="sub" id="need-link" hidden>This page needs your personal link. Open the link we sent you.</p>
+  <p class="sub" id="wait" hidden>One moment.</p>
+</header>
+<div class="toolbar" id="toolbar" hidden>
+  <button type="button" id="submit-btn">Send answers</button>
+</div>
+<p class="save-status" id="save-status" hidden></p>
+<main class="wrap" id="form" hidden></main>
+<footer class="site-foot"><p>© 2026 Memtoria Tech Inc.</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></footer>
+<dialog id="saved-dialog">
+  <h2>Your answers have been sent</h2>
+  <p>Your trainer can now review your answers and update your program if needed.</p>
+  <button type="button" id="saved-ok">Close</button>
+</dialog>
+<script src="config.js?v=5"></script>
+<script src="auth.js?v=2"></script>
+<script src="gate.js?v=7"></script>
+<script src="slot.js?v=12"></script>
+<script src="followups.js?v=6"></script>
+<script src="help.js?v=1"></script>
+<script>
+(function () {
+  var catalog = window.MEMTOFIT_FOLLOWUPS;
+  var need = document.getElementById("need-link");
+  var wait = document.getElementById("wait");
+  var intro = document.getElementById("intro");
+  var form = document.getElementById("form");
+  var toolbar = document.getElementById("toolbar");
+  var submitBtn = document.getElementById("submit-btn");
+  var saving = false;
+  var existing = "";
+  var questions = [];
+
+  function showNeed(message) {
+    wait.hidden = true;
+    intro.hidden = true;
+    var pageTitle = document.getElementById("page-title");
+    if (pageTitle) pageTitle.hidden = true;
+    need.hidden = false;
+    if (message) need.textContent = message;
+    form.hidden = true;
+    toolbar.hidden = true;
+  }
+
+  function fieldId(question) {
+    return "fu-" + question.id;
+  }
+
+  function niceName(raw) {
+    raw = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+
+  function render(session) {
+    existing = (session.row && session.row.followup) || "";
+    questions = catalog.questionsIn(existing);
+    if (!questions.length) {
+      showNeed("There are no questions here yet. Please check with your trainer.");
+      return;
+    }
+    var who = niceName((session.row && session.row.name) || session.name);
+    var opening = catalog.introIn ? catalog.introIn(existing) : "";
+    var pageTitle = document.getElementById("page-title");
+    if (pageTitle) {
+      pageTitle.textContent = who;
+      pageTitle.hidden = !who;
+    }
+    intro.textContent = (catalog.titleIn && catalog.titleIn(existing)) || "A few questions from your trainer";
+    document.title = who ? who + " · MemtoFit" : "MemtoFit";
+    var answers = catalog.answersIn(existing);
+    form.innerHTML = "";
+    if (opening) {
+      var welcome = document.createElement("p");
+      welcome.className = "welcome";
+      welcome.textContent = opening;
+      form.appendChild(welcome);
+    } else {
+      var lead = document.createElement("p");
+      lead.className = "lead";
+      lead.textContent = "Your answers will help your trainer understand what matters for your program. Please answer in your own words; if you're unsure about something, say so.";
+      form.appendChild(lead);
+    }
+    for (var i = 0; i < questions.length; i++) form.appendChild(cardFor(questions[i], answers[questions[i].id] || ""));
+    var note = document.createElement("p");
+    note.className = "note";
+    note.textContent = "Your answers help your trainer tailor your program. This form is not a medical assessment.";
+    form.appendChild(note);
+    wait.hidden = true;
+    intro.hidden = false;
+    need.hidden = true;
+    form.hidden = false;
+    toolbar.hidden = false;
+  }
+
+  function cardFor(question, value) {
+    var card = document.createElement("div");
+    card.className = "card";
+    var q = document.createElement("span");
+    q.className = "q req";
+    q.textContent = question.prompt;
+    card.appendChild(q);
+    var input;
+    if (question.kind === "rating") {
+      // Same 1-4 wording as the intake form's "How much does it limit you?"
+      input = document.createElement("select");
+      ["", "1 Mild: A little uncomfortable, and I can still train",
+       "2 Mild–Moderate: Some exercises bother me. Lighter weight or a machine feels better",
+       "3 Moderate: It limits what I can do. Skip the painful exercises and do a bit less",
+       "4 Severe: I need a doctor or physio to clear me before I train this"].forEach(function (text) {
+        var opt = document.createElement("option");
+        opt.value = text;
+        opt.textContent = text || "Choose 1 to 4";
+        input.appendChild(opt);
+      });
+      input.value = value || "";
+      if (value && input.value !== value) {
+        var kept = document.createElement("option");
+        kept.value = kept.textContent = value;
+        input.appendChild(kept);
+        input.value = value;
+      }
+    } else {
+      input = document.createElement("textarea");
+      input.placeholder = "Type your answer here";
+      input.value = value || "";
+    }
+    input.id = fieldId(question);
+    card.appendChild(input);
+    var err = document.createElement("p");
+    err.className = "err";
+    card.appendChild(err);
+    return card;
+  }
+
+  function setErr(card, msg) {
+    if (!card) return;
+    var p = card.querySelector(".err");
+    if (msg) {
+      card.classList.add("invalid");
+      if (p) p.textContent = msg;
+    } else {
+      card.classList.remove("invalid");
+      if (p) p.textContent = "";
+    }
+  }
+
+  function check(show) {
+    var ok = true;
+    var first = null;
+    var cards = form.querySelectorAll(".card");
+    for (var i = 0; i < cards.length; i++) {
+      var input = cards[i].querySelector("textarea, select");
+      var filled = !!(input && String(input.value || "").trim());
+      if (filled) setErr(cards[i], "");
+      else {
+        ok = false;
+        if (show) setErr(cards[i], input && input.tagName === "SELECT" ? "Please choose 1 to 4." : "Please answer this question, or write ‘I'm not sure.’");
+        else setErr(cards[i], "");
+        if (!first) first = cards[i];
+      }
+    }
+    if (submitBtn) submitBtn.setAttribute("aria-disabled", ok ? "false" : "true");
+    return { ok: ok, first: first };
+  }
+
+  function submit() {
+    if (saving) return;
+    var result = check(true);
+    if (!result.ok) {
+      if (result.first) result.first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    var session = window.memtofitSession;
+    if (!session || !window.memtofitSlot || !catalog) {
+      mark(false);
+      return;
+    }
+    var updates = {};
+    for (var i = 0; i < questions.length; i++) {
+      var el = document.getElementById(fieldId(questions[i]));
+      updates[questions[i].id] = String(el && el.value || "").trim();
+    }
+    saving = true;
+    if (submitBtn) submitBtn.disabled = true;
+    var text = "";
+    var added = false;
+    // Read the latest check-in first: MemtoFit may have added questions since this page opened, and saving the old
+    // text would drop them. withAnswers keeps every question in the fresh text and fills in this page's answers.
+    var fresh = window.memtofitSlot.load ? window.memtofitSlot.load(session).then(function (row) {
+      return row && typeof row.followup === "string" ? row.followup : existing;
+    }, function () { return existing; }) : Promise.resolve(existing);
+    fresh.then(function (latest) {
+      added = catalog.questionsIn(latest).length > questions.length;
+      text = catalog.withAnswers(latest, updates);
+      return window.memtofitSlot.saveFollowup(session, text);
+    }).then(function () {
+      existing = text;
+      saving = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (added) {
+        session.row = session.row || {};
+        session.row.followup = text;
+        render(session);
+        check(true);
+        var status = document.getElementById("save-status");
+        if (status) {
+          status.hidden = false;
+          status.classList.remove("bad");
+          status.textContent = "Your answers were saved. There are new questions below; please answer them too.";
+        }
+        return;
+      }
+      mark(true);
+    }, function () {
+      mark(false);
+      saving = false;
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  }
+
+  function mark(ok) {
+    var status = document.getElementById("save-status");
+    if (ok) {
+      if (status) {
+        status.hidden = true;
+        status.textContent = "";
+        status.classList.remove("bad");
+      }
+      var dialog = document.getElementById("saved-dialog");
+      if (dialog && !dialog.open) dialog.showModal();
+      return;
+    }
+    if (!status) return;
+    status.hidden = false;
+    status.classList.add("bad");
+    status.textContent = "Your answers weren’t sent. Please check your connection and try again.";
+  }
+
+  if (form) {
+    form.addEventListener("change", function () { check(true); });
+    form.addEventListener("input", function () { check(true); });
+  }
+  if (submitBtn) submitBtn.addEventListener("click", submit);
+  var savedOk = document.getElementById("saved-ok");
+  if (savedOk) {
+    savedOk.addEventListener("click", function () {
+      var dialog = document.getElementById("saved-dialog");
+      if (dialog && dialog.open) dialog.close();
+    });
+  }
+
+  if (!catalog) {
+    showNeed("This page needs your personal link. Open the link we sent you.");
+    return;
+  }
+
+  wait.hidden = false;
+  intro.hidden = true;
+  memtofitGate.start().then(function (session) {
+    if (!session) {
+      showNeed("This page needs your personal link. Open the link we sent you.");
+      return;
+    }
+    window.memtofitSession = session;
+    render(session);
+    if (!form.hidden) check(false);
+  }).catch(function () {
+    showNeed("We couldn’t connect. Check your internet connection and reopen this page.");
+  });
+})();
+</script>
+<script src="app-update.js?v=2" defer></script>
+</body>
+</html>
