@@ -1,0 +1,68 @@
+# memtofit.com
+# Search engines and AI search tools may read and list the public pages: the home page, How it works and Pricing.
+# They may read Privacy, Terms and the trainer profiles, which carry noindex, so they leave them out of results.
+# Personal pages (programs, check-ins, training profiles, the trainer portal) are closed to every crawler.
+# AI working for one person (in their browser, or fetching a page they asked about) is welcome: it sees only what
+# that person could see, and a program opens only with its personal link and the person's name.
+# AI training crawlers get nothing.
+
+# Search engines, and the AI search tools that answer people's questions with a link back here
+# (ChatGPT search, Claude search, Perplexity, DuckDuckGo's DuckAssist). They do not train on the pages.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: DuckAssistBot
+Allow: /$
+Allow: /how-it-works.html
+Allow: /pricing.html
+Allow: /privacy.html
+Allow: /terms.html
+Allow: /sitemap.xml
+Allow: /t/
+Allow: /trainers/img/
+Allow: /*.css
+Allow: /*.png
+Allow: /*.svg
+Allow: /og-image.jpg
+Allow: /memtofit-square.jpg
+Allow: /favicon.ico
+Disallow: /
+
+# Link previews when someone shares a MemtoFit link in a chat or social app. They do not index anything.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: TelegramBot
+User-agent: WhatsApp
+User-agent: Discordbot
+Allow: /
+
+# AI assistants fetching a page because a person asked them to. They do not crawl or train.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Allow: /
+
+# AI training crawlers: nothing (also covered by the last group).
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Amazonbot
+Disallow: /
+
+# Everyone else.
+User-agent: *
+Disallow: /
+
+Sitemap: https://memtofit.com/sitemap.xml

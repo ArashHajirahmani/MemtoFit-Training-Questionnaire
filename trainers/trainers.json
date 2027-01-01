@@ -1,0 +1,94 @@
+{
+  "_note": "Admin-edited. John is a sample trainer, kept off the public site (active: false); Roya and Nima have real photos and final text. active: false takes a trainer off the public site: the build deletes their profile, redirect page and generated preview card; the entry, photo and portal account stay. bio: one paragraph per line. pill: profile highlights separated by ' · '; one that starts with a number ('15+ years of personal training') or a degree ('PhD student in Exercise Physiology') shows on the photo as a stat (big number or degree, small words, bold key words), any other as a chip; keep it to about 3 so the face stays clear. eyebrow: shown on the preview card only (default 'Personal Trainer'), not on the profile photo. Run: python3 build_trainers.py (it writes the tiles into index.html, the profiles, and trainers.html as a redirect to the landing). photo: any reasonable ratio, JPEG named img/<slug>.jpg; the build strips all metadata (EXIF, GPS, comments, content credentials) from photos and cards. order sets the tile order on the landing page (memtofit.com); optional mobile_order overrides it on phones (lowest first; trainers without one follow). Optional: photo_focus (CSS object-position, e.g. '50% 20%' keeps the head in crops), avatar (square-ish head crop for the dashboard), og_image (1200x630 link preview; otherwise built from photo). card_title: the title under the name on the link-preview card (otherwise taken from role); card_focus (where the person is, e.g. '55% 10%') overrides photo_focus on that card, card_zoom (default 1) zooms the card photo in; profile_focus / profile_zoom do the same for the profile page photo only (set them with the engine's photo_adjuster.py); the card centres that point in the visible part of the photo. Card design: trainers/card-template.html. socials: {network: url}; networks shown: instagram, linkedin, shop (shop icon, e.g. a business page); a value can also be {\"url\", \"label\"} to set the hover/screen-reader name. share_title / share_description: the link-preview text (defaults: Meet <first name> / a short generic line).",
+  "trainers": [
+    {
+      "slug": "roya",
+      "name": "Roya",
+      "nickname": "Roya",
+      "eyebrow": "Exercise Coach",
+      "role": "Certified Fitness & Strength Coach",
+      "pill": "7 years of coaching experience · PhD student in Exercise Physiology · TRX, Kettlebell & CrossFit certified",
+      "summary": "Combining scientific knowledge, professional coaching, and artificial intelligence to create safer, smarter, and individualized training programs.",
+      "education": [
+        "PhD student in Exercise Physiology",
+        "Certified Bodybuilding Coach",
+        "TRX Training Certification",
+        "Kettlebell Training Certification",
+        "CrossFit Training Certification",
+        "Fitness Coaching Certification",
+        "Physical Fitness Coaching Certification"
+      ],
+      "bio": "Your body has a story. Let's make it stronger.\nI see fitness as a journey of discovery — understanding your body, recognizing your potential, and turning small efforts into meaningful changes.\nMy passion for exercise science and seven years of coaching experience have taught me that real progress begins when we stop treating everyone the same. Every body responds differently to exercise, and every individual deserves an approach that reflects their own needs, abilities, and goals.\nAs a PhD candidate in Exercise Physiology, I bring science into the heart of coaching. I believe that effective training should be more than a collection of exercises; every movement, every training session, and every adjustment should have a purpose.\nIn a world where artificial intelligence is transforming fitness, I believe technology can open new doors — but scientific judgment, professional experience, and human connection make the difference. I evaluate and refine AI-generated training programs, provide individualized guidance, and stay connected with clients through virtual coaching and continuous feedback.\nWhether your goal is to become stronger, improve your fitness, or simply feel better in your own body, I want to help you find a path that is realistic, effective, and sustainable.\nBecause your progress deserves more than a program. It deserves attention, knowledge, and a coach who cares.",
+      "photo": "img/roya.jpg",
+      "socials": {
+        "instagram": "https://www.instagram.com/r.mahmoudi779"
+      },
+      "order": 1,
+      "mobile_order": 2,
+      "active": true,
+      "photo_focus": "51% 28%",
+      "card_title": "Certified Fitness & Strength Coach",
+      "share_description": "Combining scientific knowledge, professional coaching, and artificial intelligence to create safer, smarter, and individualized training programs.",
+      "card_focus": "49.2% 80.9%",
+      "card_zoom": 1.11,
+      "profile_focus": "54.1% 38.3%",
+      "profile_zoom": 1.12
+    },
+    {
+      "slug": "nima",
+      "name": "Nima",
+      "nickname": "Nima",
+      "eyebrow": "Personal Trainer",
+      "role": "Professional Bodybuilding Coach",
+      "pill": "15+ years of personal training · 9+ years of professional coaching · Level 3 Fitness & Bodybuilding Coach",
+      "summary": "Professional bodybuilding coach with more than 15 years of personal training and over 9 years of professional coaching.",
+      "education": [
+        "Certified Level 3 Fitness Coach – Iran Bodybuilding Federation",
+        "Certified Bodybuilding Coach – National Olympic Academy of Iran"
+      ],
+      "bio": "I was born in 1992 and have been passionate about sports and physical activity since childhood. I have played basketball as a personal passion from an early age and continued enjoying it throughout my life.\nI started bodybuilding at the age of 16–17 and began my professional coaching career at 25. I hold a Level 3 Coaching Certificate from the Iran Bodybuilding Federation and a Bodybuilding Coach Certification from the National Olympic Academy of Iran.\nMy academic background is in Electrical Power Engineering. This has strongly influenced my approach to fitness and coaching. I believe in structured planning, targeted analysis, and evidence-based training rather than random workouts. I aim to design training programs based on each athlete's individual goals, physical abilities, and progress.\nAround five years ago, alongside bodybuilding, I started practicing CrossFit. Over the years, I have gained extensive experience with CrossFit movements, functional training, and different training methodologies. Depending on each client's interests and goals, we can adjust the amount of CrossFit and functional exercises in the program, combining them with traditional bodybuilding training.\nBeyond fitness coaching, I also have more than 10 years of professional experience working in our family-owned pharmacy. My work has mainly focused on sports supplements, including product knowledge, sales, and providing guidance to customers on supplement selection and usage.\nI am also passionate about sports nutrition education. As a side project, I occasionally create educational videos in Persian about sports supplements, their benefits, and their proper use. Some of these videos are available on our pharmacy's social media page.\nI believe that successful coaching is about more than just prescribing exercises. It requires understanding the athlete, setting clear goals, applying the right training methods, and continuously evaluating progress.",
+      "photo": "img/nima.jpg",
+      "socials": {
+        "instagram": "https://www.instagram.com/nima.mkh",
+        "shop": {
+          "url": "https://www.instagram.com/drmomeniii",
+          "label": "Pharmacy Instagram"
+        }
+      },
+      "order": 2,
+      "mobile_order": 1,
+      "active": true,
+      "photo_focus": "50% 20%",
+      "card_title": "Professional Bodybuilding Coach",
+      "share_description": "Experience, knowledge, and a personal approach to help you reach your fitness goals.",
+      "card_focus": "53.7% 17.2%",
+      "card_zoom": 1,
+      "profile_focus": "79.3% 0%",
+      "profile_zoom": 1.23
+    },
+    {
+      "slug": "john",
+      "name": "John Smith",
+      "nickname": "John",
+      "eyebrow": "Personal Trainer",
+      "role": "Certified Personal Trainer · Strength, Fat Loss & Conditioning",
+      "pill": "Helping you build strength, confidence, and lasting habits.",
+      "summary": "Helping you build strength, confidence, and lasting habits.",
+      "education": [
+        "Certified Personal Trainer",
+        "Nutrition Coaching Certificate"
+      ],
+      "bio": "I've always believed that fitness should make your life better, not take it over.\nMy own journey taught me that getting started is often the hardest part. You don't need perfect routines, endless hours at the gym, or a complicated diet to make progress. You just need a plan that fits your lifestyle and someone to help you stay on track.\nI enjoy helping people build strength, lose weight, and feel more confident in their everyday lives. My approach is simple: understand your goals, create a realistic plan, and adjust it as you progress.\nEvery person is different, and I believe your training should reflect that. We'll work together, celebrate the small wins, and keep moving forward, one step at a time.",
+      "photo": "img/john.jpg",
+      "socials": {
+        "instagram": "https://www.instagram.com/",
+        "linkedin": "https://www.linkedin.com/"
+      },
+      "order": 3,
+      "active": false,
+      "photo_focus": "50% 28%",
+      "card_title": "Certified Personal Trainer",
+      "share_description": "Simple, realistic coaching to help you get stronger and feel more confident."
+    }
+  ]
+}

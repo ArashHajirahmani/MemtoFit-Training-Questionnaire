@@ -1,0 +1,14 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Male profile -->
+  <g stroke="#2C4A27" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="19" r="8"></circle>
+    <path d="M7 52c0-10 6-16 16-16s16 6 16 16"></path>
+  </g>
+
+  <!-- Female profile -->
+  <g stroke="#FAAF58" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="43" cy="25" r="7"></circle>
+    <path d="M30 53c0-9 5-15 13-15s13 6 13 15"></path>
+  </g>
+</svg>
